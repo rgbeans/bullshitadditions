@@ -179,7 +179,7 @@ public final class GravityGunListener implements Listener {
 
         BlockData data = block.getBlockData();
         if (!block.getType().isOccluding() || !block.getType().isItem()
-                || block.getType().getHardness() < 0 || block.getState() instanceof TileState
+                || block.getType().getHardness() < 0 || Elevator.isElevator(block) || block.getState() instanceof TileState
                 || data instanceof Waterlogged water && water.isWaterlogged()) {
             player.sendActionBar(ChatColor.RED + "This block cannot be picked up.");
             return;

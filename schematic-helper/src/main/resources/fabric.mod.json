@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "bullshitadditions_schematic_helper",
+  "version": "1.6",
+  "name": "Bullshit Additions Schematic Helper",
+  "description": "Connects the Schematic Wand on a Paper server to the client-side Litematica schematic.",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.rgbeans.bullshit.schematichelper.SchematicHelper"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "fabric-api": "*",
+    "minecraft": "26.1.2",
+    "java": ">=25",
+    "litematica": ">=0.27.12",
+    "malilib": ">=0.28.11"
+  }
+}

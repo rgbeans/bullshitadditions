@@ -8,6 +8,10 @@ api-version: '26.1.2'
 load: POSTWORLD
 
 commands:
+  elevator:
+    description: Gives you an Elevator
+    usage: /elevator
+    permission: bullshitadditions.elevator
   upper:
     description: Gives you an Upper
     usage: /upper
@@ -101,6 +105,9 @@ commands:
     permission-message: You do not have permission.
 
 permissions:
+  bullshitadditions.elevator:
+    description: Allows giving yourself an Elevator
+    default: op
   bullshitadditions.upper:
     description: Allows spawning an Upper
     default: op

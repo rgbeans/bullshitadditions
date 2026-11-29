@@ -10,6 +10,7 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.inventory.RecipeChoice;
 import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.ShapelessRecipe;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -64,6 +65,9 @@ public final class Bullshitadditions extends JavaPlugin {
         upper = new Upper(this);
         getServer().getPluginManager().registerEvents(upper, this);
         upper.start();
+        getServer().getPluginManager().registerEvents(new Elevator(this), this);
+        getServer().getPluginManager().registerEvents(new TransmutationTablet(transmutationTable), this);
+        getServer().getPluginManager().registerEvents(new SchematicWand(this, playerDataManager), this);
 
         getServer().getPluginManager().registerEvents(new GunListener(), this);
         getServer().getPluginManager().registerEvents(new RifleListener(), this);
@@ -170,6 +174,10 @@ public final class Bullshitadditions extends JavaPlugin {
 
         if (name.equals("transmutationtable")) {
             return giveItem(sender, TransmutationBlock.createItem(), "Transmutation Table");
+        }
+
+        if (name.equals("elevator")) {
+            return giveItem(sender, Elevator.createItem(), "Elevator");
         }
 
         if (name.equals("upper")) {
@@ -387,6 +395,46 @@ public final class Bullshitadditions extends JavaPlugin {
     }
 
     private void registerRecipes() {
+        ItemStack tablet = TransmutationTablet.createItem();
+        ItemStack shell = new ItemStack(Material.SHULKER_SHELL);
+        ItemStack rod = new ItemStack(Material.BREEZE_ROD);
+        ItemStack endRod = new ItemStack(Material.END_ROD);
+        ItemStack conduit = new ItemStack(Material.CONDUIT);
+        ItemStack grayMatter = GrayMatter.create();
+
+        ShapedRecipe tabletRecipe = new ShapedRecipe(TransmutationTablet.KEY, tablet);
+        tabletRecipe.shape("SES", "RGR", "SCS");
+        tabletRecipe.setIngredient('S', Material.SHULKER_SHELL);
+        tabletRecipe.setIngredient('E', Material.END_ROD);
+        tabletRecipe.setIngredient('R', Material.BREEZE_ROD);
+        tabletRecipe.setIngredient('G', new RecipeChoice.ExactChoice(grayMatter));
+        tabletRecipe.setIngredient('C', Material.CONDUIT);
+        getServer().addRecipe(tabletRecipe);
+        RecipeRegistry.register(new RecipeInfo("Transmutation Tablet", tablet, new ItemStack[]{
+                shell, endRod, shell, rod, grayMatter, rod, shell, conduit, shell
+        }));
+
+        ItemStack wand = SchematicWand.createItem();
+        ShapedRecipe wandRecipe = new ShapedRecipe(SchematicWand.KEY, wand);
+        wandRecipe.shape("  G", " R ", "R  ");
+        wandRecipe.setIngredient('G', new RecipeChoice.ExactChoice(grayMatter));
+        wandRecipe.setIngredient('R', Material.BREEZE_ROD);
+        getServer().addRecipe(wandRecipe);
+        RecipeRegistry.register(new RecipeInfo("Schematic Wand", wand, new ItemStack[]{
+                null, null, grayMatter, null, rod, null, rod, null, null
+        }));
+
+        ItemStack elevatorItem = Elevator.createItem();
+        ShapedRecipe elevatorRecipe = new ShapedRecipe(Elevator.KEY, elevatorItem);
+        elevatorRecipe.shape("WWW", "WEW", "WWW");
+        elevatorRecipe.setIngredient('W', Elevator.MATERIAL);
+        elevatorRecipe.setIngredient('E', Material.ENDER_PEARL);
+        getServer().addRecipe(elevatorRecipe);
+        ItemStack[] elevatorIngredients = new ItemStack[9];
+        java.util.Arrays.setAll(elevatorIngredients,
+                slot -> new ItemStack(slot == 4 ? Material.ENDER_PEARL : Elevator.MATERIAL));
+        RecipeRegistry.register(new RecipeInfo("Elevator", elevatorItem, elevatorIngredients));
+
         ItemStack upperItem = Upper.createItem();
         ShapedRecipe upperRecipe = new ShapedRecipe(new NamespacedKey(this, "upper"), upperItem);
         upperRecipe.shape(" C ", "CHC", " P ");
@@ -627,6 +675,7 @@ public final class Bullshitadditions extends JavaPlugin {
     }
 
     private void registerTransmutableItems() {
+        registerCraftedTransmutable("elevator", Elevator.MATERIAL, Elevator::createItem, Elevator.KEY);
         registerCraftedTransmutable("upper", Material.BARREL, Upper::createItem, Upper.KEY);
         registerCraftedTransmutable("block_breaker", Material.DISPENSER,
                 () -> BlockMachines.createItem(BlockMachines.Kind.BREAKER), BlockMachines.MACHINE);

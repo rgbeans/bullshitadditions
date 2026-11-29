@@ -76,9 +76,34 @@ Craft it with a hopper in the center, copper ingots directly above and on each s
 
 The Transmutation Table can learn and recreate the Upper, Block Breaker, and Block Placer at their crafting ingredient EMC cost.
 
+## Elevator
+
+Craft an Elevator with eight white wool around one ender pearl, or find the recipe in `/recipes`. Place two or more elevators at the same X and Z coordinates. Jump on one to go up, or sneak to go down. The elevator takes you to the nearest clear floor within 20 blocks in that direction. Leave two air blocks above each elevator.
+
+## Transmutation Tablet
+
+Right-click the enchanted popped chorus fruit to open your transmutation table from anywhere. It uses the same EMC balance and learned items as the placed table.
+
+| Left | Center | Right |
+| --- | --- | --- |
+| Shulker Shell | End Rod | Shulker Shell |
+| Breeze Rod | Gray Matter | Breeze Rod |
+| Shulker Shell | Conduit | Shulker Shell |
+
+## Schematic Wand
+
+Craft it with Gray Matter in the top-right slot, a Breeze Rod in the center, and a Breeze Rod in the bottom-left slot. Both new recipes are listed in `/recipes`.
+
+Install the schematic helper in your **client** mods folder alongside Fabric API, Litematica, and MaLiLib for Minecraft 26.1.2. The server uses the Paper plugin JAR. Load and render a Litematica placement, hold the wand in your main hand, aim at a schematic block, and right-click.
+
+The wand places one block at a time within 4.5 blocks. It copies the schematic block state and spends the new block's EMC plus the replaced block's EMC, if any. Replaced blocks do not drop items. Matching blocks and rejected edits cost zero. Block entities, multi-block structures, and blocks without an EMC price are skipped.
+
+Build the helper with `bash gradlew -p schematic-helper build` using JDK 25. Its JAR is in `schematic-helper/build/libs/`.
+
 ## Commands
 | Command | Permission | Default |
 |---|---|---|
+| `/elevator` | `bullshitadditions.elevator` | OP |
 | `/upper` | `bullshitadditions.upper` | OP |
 | `/blockplacer` | `bullshitadditions.blockplacer` | OP |
 | `/blockbreaker` | `bullshitadditions.blockbreaker` | OP |
