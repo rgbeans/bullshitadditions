@@ -1,0 +1,23 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.17.21'
+}
+
+version = '1.6'
+group = 'com.rgbeans.bullshit'
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://masa.dy.fi/maven/sakura-ryoko' }
+}
+
+dependencies {
+    minecraft 'com.mojang:minecraft:26.1.2'
+    implementation 'net.fabricmc:fabric-loader:0.19.5'
+    implementation 'net.fabricmc.fabric-api:fabric-api:0.152.1+26.1.2'
+    compileOnly 'fi.dy.masa.litematica:litematica-fabric-26.1.2:0.27.14'
+    compileOnly 'fi.dy.masa.malilib:malilib-fabric-26.1.2:0.28.12'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
