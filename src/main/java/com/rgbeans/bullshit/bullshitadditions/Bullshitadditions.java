@@ -64,6 +64,7 @@ public final class Bullshitadditions extends JavaPlugin {
         upper = new Upper(this);
         getServer().getPluginManager().registerEvents(upper, this);
         upper.start();
+        getServer().getPluginManager().registerEvents(new Elevator(this), this);
 
         getServer().getPluginManager().registerEvents(new GunListener(), this);
         getServer().getPluginManager().registerEvents(new RifleListener(), this);
@@ -170,6 +171,10 @@ public final class Bullshitadditions extends JavaPlugin {
 
         if (name.equals("transmutationtable")) {
             return giveItem(sender, TransmutationBlock.createItem(), "Transmutation Table");
+        }
+
+        if (name.equals("elevator")) {
+            return giveItem(sender, Elevator.createItem(), "Elevator");
         }
 
         if (name.equals("upper")) {
@@ -387,6 +392,17 @@ public final class Bullshitadditions extends JavaPlugin {
     }
 
     private void registerRecipes() {
+        ItemStack elevatorItem = Elevator.createItem();
+        ShapedRecipe elevatorRecipe = new ShapedRecipe(Elevator.KEY, elevatorItem);
+        elevatorRecipe.shape("WWW", "WEW", "WWW");
+        elevatorRecipe.setIngredient('W', Elevator.MATERIAL);
+        elevatorRecipe.setIngredient('E', Material.ENDER_PEARL);
+        getServer().addRecipe(elevatorRecipe);
+        ItemStack[] elevatorIngredients = new ItemStack[9];
+        java.util.Arrays.setAll(elevatorIngredients,
+                slot -> new ItemStack(slot == 4 ? Material.ENDER_PEARL : Elevator.MATERIAL));
+        RecipeRegistry.register(new RecipeInfo("Elevator", elevatorItem, elevatorIngredients));
+
         ItemStack upperItem = Upper.createItem();
         ShapedRecipe upperRecipe = new ShapedRecipe(new NamespacedKey(this, "upper"), upperItem);
         upperRecipe.shape(" C ", "CHC", " P ");
@@ -627,6 +643,7 @@ public final class Bullshitadditions extends JavaPlugin {
     }
 
     private void registerTransmutableItems() {
+        registerCraftedTransmutable("elevator", Elevator.MATERIAL, Elevator::createItem, Elevator.KEY);
         registerCraftedTransmutable("upper", Material.BARREL, Upper::createItem, Upper.KEY);
         registerCraftedTransmutable("block_breaker", Material.DISPENSER,
                 () -> BlockMachines.createItem(BlockMachines.Kind.BREAKER), BlockMachines.MACHINE);

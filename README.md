@@ -76,9 +76,14 @@ Craft it with a hopper in the center, copper ingots directly above and on each s
 
 The Transmutation Table can learn and recreate the Upper, Block Breaker, and Block Placer at their crafting ingredient EMC cost.
 
+## Elevator
+
+Craft an Elevator with eight white wool around one ender pearl, or find the recipe in `/recipes`. Place two or more elevators at the same X and Z coordinates. Jump on one to go up, or sneak to go down. The elevator takes you to the nearest clear floor within 20 blocks in that direction. Leave two air blocks above each elevator.
+
 ## Commands
 | Command | Permission | Default |
 |---|---|---|
+| `/elevator` | `bullshitadditions.elevator` | OP |
 | `/upper` | `bullshitadditions.upper` | OP |
 | `/blockplacer` | `bullshitadditions.blockplacer` | OP |
 | `/blockbreaker` | `bullshitadditions.blockbreaker` | OP |
