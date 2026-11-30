@@ -91,7 +91,7 @@ public final class TransmutationTable implements Listener {
     private static long recipeCost(RecipeInfo recipe) {
         long cost = 0;
         for (ItemStack ingredient : recipe.ingredients()) {
-            if (ingredient == null || ingredient.isEmpty()) continue;
+            if (ingredient == null || ingredient.isEmpty() || FuelCrafting.isCatalyst(ingredient, recipe.result())) continue;
             Identity id = identity(ingredient);
             long value;
             if (id != null) {

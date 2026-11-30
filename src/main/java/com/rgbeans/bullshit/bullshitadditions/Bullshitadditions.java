@@ -64,6 +64,7 @@ public final class Bullshitadditions extends JavaPlugin {
         expansion.start();
         getServer().getPluginManager().registerEvents(alchemyStorage, this);
         getServer().getPluginManager().registerEvents(new AlchemyItems(), this);
+        getServer().getPluginManager().registerEvents(new FuelCrafting(), this);
         PersonalEmcLink emcLink = new PersonalEmcLink(this, playerDataManager);
         getServer().getPluginManager().registerEvents(emcLink, this);
         emcLink.start();

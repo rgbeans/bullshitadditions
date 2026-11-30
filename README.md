@@ -105,7 +105,7 @@ All recipes are available in `/recipes`. Open the Transmutation Table or Tablet,
 
 Craft Klein Star Ein from eight Mobius Fuel around a diamond. Four empty stars of the same tier upgrade to one star of the next tier. After Klein Star Omega, the progression continues through Magnum Ein–Omega (204,800,000–209,715,200,000 EMC) and then Colossal Ein–Omega (838,860,800,000–858,993,459,200,000 EMC). The same charger works with all three families. Discharge a star before using it in any recipe.
 
-Four coal make Alchemical Coal, four Alchemical Coal make Mobius Fuel, and four Mobius Fuel make Aeternalis Fuel. They smelt 32, 128, and 512 items per fuel, respectively.
+Fuel upgrades use four of the previous fuel and a reusable Philosopher’s Stone. Coal upgrades to Alchemical Coal, Mobius Fuel, Aeternalis Fuel, and then the colored fuels. They smelt 32, 128, and 512 items per fuel, respectively.
 
 Each Covalence Dust recipe yields 40 dust. Hold dust in your main hand and right-click to repair the damaged item in your offhand. Low, Medium, and High dust restore up to 16, 128, and 512 durability per use.
 
@@ -115,7 +115,7 @@ The shared Alchemical Chest and personal Alchemical Pouch each hold 54 stacks. P
 
 Craft the Philosopher’s Stone with a diamond surrounded by alternating redstone and glowstone dust. Right-click in the air or sneak-right-click for a portable crafting grid. Right-click stone, cobblestone, dirt, sand, or grass to transmute it in place.
 
-Black Matter is the new name for Gray Matter. Existing items, learned entries, and condenser targets still work. Red Matter and the colored tiers upgrade using the previous matter and fuel. Matter blocks compact four items and fuel blocks compact nine. Both can be unpacked in a crafting grid. Infinite Fuel links to your EMC balance when right-clicked in the air and spends 128 EMC per 1,600 furnace ticks. Long-burning fuels refill the furnace timer in chunks so their full duration fits within Paper’s per-burn limit.
+Black Matter is the new name for Gray Matter. Existing items, learned entries, and condenser targets still work. Red Matter and the colored matter tiers use the previous matter and fuel. Matter recipes and fuel block packing do not use the Philosopher’s Stone. Matter blocks compact four items and fuel blocks compact nine. Both can be unpacked in a crafting grid. Infinite Fuel links to your EMC balance when right-clicked in the air and spends 128 EMC per 1,600 furnace ticks. Long-burning fuels refill the furnace timer in chunks so their full duration fits within Paper’s per-burn limit.
 
 Each Black or Red Matter armor piece uses the matching netherite armor piece and four matter. The leather-based sets have custom protection and durability, support smithing trims, and reject enchantments from the enchanting table and anvil.
 

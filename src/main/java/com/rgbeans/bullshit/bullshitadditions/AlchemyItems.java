@@ -185,9 +185,9 @@ final class AlchemyItems implements Listener {
     }
 
     static void registerRecipes() {
-        shapeless(Item.COAL, 1, Material.COAL, 4);
-        shapeless(Item.MOBIUS, 1, Item.COAL, 4);
-        shapeless(Item.AETERNALIS, 1, Item.MOBIUS, 4);
+        FuelCrafting.register(Item.COAL.key, Item.COAL.title, Item.COAL.create(), new ItemStack(Material.COAL));
+        FuelCrafting.register(Item.MOBIUS.key, Item.MOBIUS.title, Item.MOBIUS.create(), Item.COAL.create());
+        FuelCrafting.register(Item.AETERNALIS.key, Item.AETERNALIS.title, Item.AETERNALIS.create(), Item.MOBIUS.create());
         shapeless(Item.LOW, 40, Material.COBBLESTONE, 8, Material.CHARCOAL, 1);
         shapeless(Item.MEDIUM, 40, Material.IRON_INGOT, 1, Material.REDSTONE, 1);
         shapeless(Item.HIGH, 40, Material.DIAMOND, 1, Material.COAL, 1);

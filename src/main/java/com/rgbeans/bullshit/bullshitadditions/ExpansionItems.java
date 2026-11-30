@@ -61,6 +61,18 @@ final class ExpansionItems implements Listener {
     private static final NamespacedKey FUEL_RESERVE = AlchemyItems.key("fuel_ticks_remaining");
     private static final int BURN_CHUNK = Short.MAX_VALUE;
 
+    private static final Spec PHILOSOPHER_STONE = new Spec(AlchemyItems.key("philosophers_stone"),
+            "Philosopher’s Stone", Material.MAGMA_CREAM, Use.STONE, 0, 0);
+
+    static ItemStack philosopherStone() {
+        return PHILOSOPHER_STONE.create();
+    }
+
+    static boolean isPhilosopherStone(ItemStack item) {
+        return item != null && item.getType() == PHILOSOPHER_STONE.material
+                && item.getPersistentDataContainer().has(PHILOSOPHER_STONE.key, PersistentDataType.BOOLEAN);
+    }
+
     private enum Use { MATERIAL, BLOCK, FUEL, FUEL_BLOCK, COMPONENT, FLOWER, ARMOR, STONE, INFINITE_FUEL }
 
     private record Spec(NamespacedKey key, String name, Material material, Use use, int tier, long burnTicks) {
@@ -122,8 +134,8 @@ final class ExpansionItems implements Listener {
 
     static void registerRecipes() {
         ITEMS.clear();
-        Spec stone = item("philosophers_stone", "Philosopher’s Stone", Material.MAGMA_CREAM, Use.STONE, 0, 0);
-        shaped(stone, new String[]{"RGR", "GDG", "RGR"},
+        ITEMS.put(PHILOSOPHER_STONE.key, PHILOSOPHER_STONE);
+        shaped(PHILOSOPHER_STONE, new String[]{"RGR", "GDG", "RGR"},
                 Map.of('R', Material.REDSTONE, 'G', Material.GLOWSTONE_DUST, 'D', Material.DIAMOND));
 
         Spec infinite = item("infinite_fuel", "Infinite Fuel", Material.COAL, Use.INFINITE_FUEL, 0, 0);
@@ -142,7 +154,7 @@ final class ExpansionItems implements Listener {
         for (int tier = 3; tier <= 13; tier++) {
             long ticks = 102_400L << (2 * (tier - 2));
             Spec fuel = item(TIERS[tier] + "_fuel", title(tier) + " Fuel", Material.COAL, Use.FUEL, tier, ticks);
-            shapeless(fuel, fuels[tier - 1], fuels[tier - 1], fuels[tier - 1], fuels[tier - 1]);
+            FuelCrafting.register(fuel.key, fuel.name, fuel.create(), icon(fuels[tier - 1]));
             fuels[tier] = fuel;
             pack(TIERS[tier] + "_fuel_block", title(tier) + " Fuel Block", fuel, 9, Use.FUEL_BLOCK,
                     ticks * 9);
