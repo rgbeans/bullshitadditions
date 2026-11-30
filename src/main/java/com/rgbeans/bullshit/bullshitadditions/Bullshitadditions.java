@@ -66,6 +66,7 @@ public final class Bullshitadditions extends JavaPlugin {
         matterArmor = new MatterArmor();
         getServer().getPluginManager().registerEvents(matterArmor, this);
         getServer().getScheduler().runTaskTimer(this, matterArmor::refresh, 0L, 20L);
+        getServer().getScheduler().runTaskTimer(this, matterArmor::tickLeggings, 0L, 5L);
         getServer().getPluginManager().registerEvents(alchemyStorage, this);
         getServer().getPluginManager().registerEvents(new AlchemyItems(), this);
         getServer().getPluginManager().registerEvents(new FuelCrafting(), this);

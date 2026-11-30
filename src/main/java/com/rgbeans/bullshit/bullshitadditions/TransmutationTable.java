@@ -41,7 +41,8 @@ public final class TransmutationTable implements Listener {
         if (item == null || !item.hasItemMeta()) return null;
         var data = item.getPersistentDataContainer();
         for (NamespacedKey key : data.getKeys()) {
-            if (key.getNamespace().equals("bullshitadditions") && data.has(key, PersistentDataType.BOOLEAN)) {
+            if (key.getNamespace().equals("bullshitadditions") && !key.equals(MatterArmor.LEGACY_PERKS)
+                    && data.has(key, PersistentDataType.BOOLEAN)) {
                 return new Identity(key, item.getType());
             }
         }

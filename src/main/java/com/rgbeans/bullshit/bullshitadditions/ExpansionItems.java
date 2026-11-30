@@ -50,6 +50,7 @@ import java.util.Set;
 import java.util.UUID;
 
 final class ExpansionItems implements Listener {
+    static final int GREEN_MATTER_TIER = 9;
     private static final String[] TIERS = {"basic", "black", "red", "magenta", "pink", "purple", "violet", "blue",
             "cyan", "green", "lime", "yellow", "orange", "white", "fading", "final"};
     private static final int[] COLORS = {0xA3A3A3, 0x23212C, 0xB82432, 0xCF3293, 0xE894AB, 0x792AAF,
@@ -88,7 +89,7 @@ final class ExpansionItems implements Listener {
                     meta.lore(java.util.List.of(Component.text(EMCEngine.formatEmc(flowerRate(tier))
                             + " EMC per second while loaded", NamedTextColor.GRAY)));
                 } else if (use == Use.ARMOR && meta instanceof LeatherArmorMeta leather) {
-                    applyArmor(leather, material, tier == 2);
+                    applyArmor(leather, material, tier);
                 } else if (use == Use.INFINITE_FUEL) {
                     meta.lore(java.util.List.of(Component.text("Right-click to bind to your EMC balance", NamedTextColor.GRAY),
                             Component.text("128 EMC per 1,600 ticks of furnace burn time", NamedTextColor.GRAY)));
@@ -198,6 +199,7 @@ final class ExpansionItems implements Listener {
         }
         armor(1, matters[1]);
         armor(2, matters[2]);
+        armor(GREEN_MATTER_TIER, matters[GREEN_MATTER_TIER]);
     }
 
     private static Spec component(String id, String name, int tier) {
@@ -258,8 +260,8 @@ final class ExpansionItems implements Listener {
         RecipeRegistry.register(new RecipeInfo(result.name, result.create(), icons.toArray(new ItemStack[9])));
     }
 
-    private static void applyArmor(LeatherArmorMeta meta, Material material, boolean red) {
-        meta.setColor(Color.fromRGB(COLORS[red ? 2 : 1]));
+    private static void applyArmor(LeatherArmorMeta meta, Material material, int tier) {
+        meta.setColor(Color.fromRGB(COLORS[tier]));
         EquipmentSlotGroup slot;
         int armor;
         switch (material) {
@@ -268,10 +270,15 @@ final class ExpansionItems implements Listener {
             case LEATHER_LEGGINGS -> { slot = EquipmentSlotGroup.LEGS; armor = 6; }
             default -> { slot = EquipmentSlotGroup.FEET; armor = 3; }
         }
-        attribute(meta, Attribute.ARMOR, "armor", armor + (red ? 1 : 0), slot);
-        attribute(meta, Attribute.ARMOR_TOUGHNESS, "toughness", red ? 4 : 3, slot);
-        attribute(meta, Attribute.KNOCKBACK_RESISTANCE, "knockback", red ? 0.15 : 0.10, slot);
-        MatterArmor.applyPerks(meta, material, red);
+        int bonus = switch (tier) {
+            case GREEN_MATTER_TIER -> 2;
+            case 2 -> 1;
+            default -> 0;
+        };
+        attribute(meta, Attribute.ARMOR, "armor", armor + bonus, slot);
+        attribute(meta, Attribute.ARMOR_TOUGHNESS, "toughness", 3 + bonus, slot);
+        attribute(meta, Attribute.KNOCKBACK_RESISTANCE, "knockback", (10 + 5 * bonus) / 100.0, slot);
+        MatterArmor.applyPerks(meta, material, tier);
     }
 
     private static void attribute(LeatherArmorMeta meta, Attribute attribute, String name, double amount, EquipmentSlotGroup slot) {
