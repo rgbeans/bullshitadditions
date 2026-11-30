@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "bullshitadditions_schematic_helper",
-  "version": "1.10",
+  "version": "1.8",
   "name": "Bullshit Additions Schematic Helper",
   "description": "Connects the Schematic Wand on a Paper server to the client-side Litematica schematic.",
   "environment": "client",

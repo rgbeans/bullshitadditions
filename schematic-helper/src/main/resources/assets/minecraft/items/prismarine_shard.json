@@ -8,336 +8,624 @@
         "when": "basic_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/basic"
+          "model": "minecraft:item/glowstone_dust",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -6052957
+            }
+          ]
         }
       },
       {
         "when": "basic_relay",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/relay/basic"
+          "model": "minecraft:item/redstone",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -6052957
+            }
+          ]
         }
       },
       {
         "when": "basic_compressed_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/basic"
+          "model": "minecraft:item/prismarine_shard",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -6052957
+            }
+          ]
         }
       },
       {
         "when": "black_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/dark"
+          "model": "minecraft:item/glowstone_dust",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -14474964
+            }
+          ]
         }
       },
       {
         "when": "black_relay",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/relay/dark"
+          "model": "minecraft:item/redstone",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -14474964
+            }
+          ]
         }
       },
       {
         "when": "black_compressed_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/dark"
+          "model": "minecraft:item/prismarine_shard",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -14474964
+            }
+          ]
         }
       },
       {
         "when": "red_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/red"
+          "model": "minecraft:item/glowstone_dust",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -4709326
+            }
+          ]
         }
       },
       {
         "when": "red_relay",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/relay/red"
+          "model": "minecraft:item/redstone",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -4709326
+            }
+          ]
         }
       },
       {
         "when": "red_compressed_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/red"
+          "model": "minecraft:item/prismarine_shard",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -4709326
+            }
+          ]
         }
       },
       {
         "when": "magenta_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/magenta"
+          "model": "minecraft:item/glowstone_dust",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -3198317
+            }
+          ]
         }
       },
       {
         "when": "magenta_relay",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/relay/magenta"
+          "model": "minecraft:item/redstone",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -3198317
+            }
+          ]
         }
       },
       {
         "when": "magenta_compressed_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/magenta"
+          "model": "minecraft:item/prismarine_shard",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -3198317
+            }
+          ]
         }
       },
       {
         "when": "pink_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/pink"
+          "model": "minecraft:item/glowstone_dust",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1534805
+            }
+          ]
         }
       },
       {
         "when": "pink_relay",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/relay/pink"
+          "model": "minecraft:item/redstone",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1534805
+            }
+          ]
         }
       },
       {
         "when": "pink_compressed_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/pink"
+          "model": "minecraft:item/prismarine_shard",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1534805
+            }
+          ]
         }
       },
       {
         "when": "purple_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/purple"
+          "model": "minecraft:item/glowstone_dust",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -8836433
+            }
+          ]
         }
       },
       {
         "when": "purple_relay",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/relay/purple"
+          "model": "minecraft:item/redstone",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -8836433
+            }
+          ]
         }
       },
       {
         "when": "purple_compressed_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/purple"
+          "model": "minecraft:item/prismarine_shard",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -8836433
+            }
+          ]
         }
       },
       {
         "when": "violet_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/violet"
+          "model": "minecraft:item/glowstone_dust",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -7183906
+            }
+          ]
         }
       },
       {
         "when": "violet_relay",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/relay/violet"
+          "model": "minecraft:item/redstone",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -7183906
+            }
+          ]
         }
       },
       {
         "when": "violet_compressed_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/violet"
+          "model": "minecraft:item/prismarine_shard",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -7183906
+            }
+          ]
         }
       },
       {
         "when": "blue_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/blue"
+          "model": "minecraft:item/glowstone_dust",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -13013539
+            }
+          ]
         }
       },
       {
         "when": "blue_relay",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/relay/blue"
+          "model": "minecraft:item/redstone",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -13013539
+            }
+          ]
         }
       },
       {
         "when": "blue_compressed_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/blue"
+          "model": "minecraft:item/prismarine_shard",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -13013539
+            }
+          ]
         }
       },
       {
         "when": "cyan_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/cyan"
+          "model": "minecraft:item/glowstone_dust",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -14502210
+            }
+          ]
         }
       },
       {
         "when": "cyan_relay",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/relay/cyan"
+          "model": "minecraft:item/redstone",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -14502210
+            }
+          ]
         }
       },
       {
         "when": "cyan_compressed_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/cyan"
+          "model": "minecraft:item/prismarine_shard",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -14502210
+            }
+          ]
         }
       },
       {
         "when": "green_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/green"
+          "model": "minecraft:item/glowstone_dust",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -13531061
+            }
+          ]
         }
       },
       {
         "when": "green_relay",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/relay/green"
+          "model": "minecraft:item/redstone",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -13531061
+            }
+          ]
         }
       },
       {
         "when": "green_compressed_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/green"
+          "model": "minecraft:item/prismarine_shard",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -13531061
+            }
+          ]
         }
       },
       {
         "when": "lime_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/lime"
+          "model": "minecraft:item/glowstone_dust",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -8207565
+            }
+          ]
         }
       },
       {
         "when": "lime_relay",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/relay/lime"
+          "model": "minecraft:item/redstone",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -8207565
+            }
+          ]
         }
       },
       {
         "when": "lime_compressed_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/lime"
+          "model": "minecraft:item/prismarine_shard",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -8207565
+            }
+          ]
         }
       },
       {
         "when": "yellow_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/yellow"
+          "model": "minecraft:item/glowstone_dust",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -731325
+            }
+          ]
         }
       },
       {
         "when": "yellow_relay",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/relay/yellow"
+          "model": "minecraft:item/redstone",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -731325
+            }
+          ]
         }
       },
       {
         "when": "yellow_compressed_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/yellow"
+          "model": "minecraft:item/prismarine_shard",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -731325
+            }
+          ]
         }
       },
       {
         "when": "orange_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/orange"
+          "model": "minecraft:item/glowstone_dust",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -617176
+            }
+          ]
         }
       },
       {
         "when": "orange_relay",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/relay/orange"
+          "model": "minecraft:item/redstone",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -617176
+            }
+          ]
         }
       },
       {
         "when": "orange_compressed_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/orange"
+          "model": "minecraft:item/prismarine_shard",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -617176
+            }
+          ]
         }
       },
       {
         "when": "white_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/white"
+          "model": "minecraft:item/glowstone_dust",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1118482
+            }
+          ]
         }
       },
       {
         "when": "white_relay",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/relay/white"
+          "model": "minecraft:item/redstone",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1118482
+            }
+          ]
         }
       },
       {
         "when": "white_compressed_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/white"
+          "model": "minecraft:item/prismarine_shard",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1118482
+            }
+          ]
         }
       },
       {
         "when": "fading_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/fading"
+          "model": "minecraft:item/glowstone_dust",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -9141617
+            }
+          ]
         }
       },
       {
         "when": "fading_relay",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/relay/fading"
+          "model": "minecraft:item/redstone",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -9141617
+            }
+          ]
         }
       },
       {
         "when": "fading_compressed_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/fading"
+          "model": "minecraft:item/prismarine_shard",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -9141617
+            }
+          ]
         }
       },
       {
         "when": "final_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/final"
+          "model": "minecraft:item/glowstone_dust",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1655041
+            }
+          ]
         }
       },
       {
         "when": "final_relay",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/relay/final"
+          "model": "minecraft:item/redstone",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1655041
+            }
+          ]
         }
       },
       {
         "when": "final_compressed_collector",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:block/projectexpansion/collector/final"
+          "model": "minecraft:item/prismarine_shard",
+          "tints": [
+            {
+              "type": "minecraft:constant",
+              "value": -1655041
+            }
+          ]
         }
       }
     ],

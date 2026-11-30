@@ -177,7 +177,7 @@ final class SchematicWand implements Listener {
         long removalCost = replacing ? price(existing) : 0;
         if (desired.getMaterial().isAir() || placementCost <= 0 || replacing && removalCost <= 0
                 || before instanceof TileState || desired.createBlockState() instanceof TileState
-                || Elevator.isElevator(target) || ExpansionBlocks.isManagedNonTile(target)) {
+                || Elevator.isElevator(target)) {
             tell(player, "The wand needs EMC-priced, single blocks without block entities.");
             return;
         }

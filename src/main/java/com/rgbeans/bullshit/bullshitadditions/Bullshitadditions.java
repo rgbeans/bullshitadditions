@@ -42,7 +42,6 @@ public final class Bullshitadditions extends JavaPlugin {
     private HerobrineSightings herobrine;
     private Upper upper;
     private AlchemyStorage alchemyStorage;
-    private ExpansionBlocks expansionBlocks;
     private MatterArmor matterArmor;
     private boolean showingEmc;
     private final Map<UUID, int[]> lastAmmoCounts = new HashMap<>();
@@ -64,9 +63,6 @@ public final class Bullshitadditions extends JavaPlugin {
         ExpansionItems expansion = new ExpansionItems(this, playerDataManager);
         getServer().getPluginManager().registerEvents(expansion, this);
         expansion.start();
-        expansionBlocks = new ExpansionBlocks(this, playerDataManager);
-        getServer().getPluginManager().registerEvents(expansionBlocks, this);
-        expansionBlocks.start();
         matterArmor = new MatterArmor();
         getServer().getPluginManager().registerEvents(matterArmor, this);
         getServer().getScheduler().runTaskTimer(this, matterArmor::refresh, 0L, 20L);
@@ -118,7 +114,6 @@ public final class Bullshitadditions extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        if (expansionBlocks != null) expansionBlocks.stop();
         if (matterArmor != null) matterArmor.clear();
         if (alchemyStorage != null) alchemyStorage.stop();
         if (upper != null) upper.stop();

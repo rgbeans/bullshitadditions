@@ -1,7 +1,0 @@
-{
-	"parent": "bullshitadditions:block/projectexpansion/power_flower/base",
-	"textures": {
-		"collector": "bullshitadditions:block/projectexpansion/collector/magenta",
-		"relay": "bullshitadditions:block/projectexpansion/relay/magenta"
-	}
-}
