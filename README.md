@@ -111,9 +111,25 @@ Each Covalence Dust recipe yields 40 dust. Hold dust in your main hand and right
 
 The shared Alchemical Chest and personal Alchemical Pouch each hold 54 stacks. Place and right-click the chest, or right-click the pouch in your main hand. All pouches open the same storage for the player holding them. The Energy Condenser recipe now uses an Alchemical Chest in its center.
 
+## Advanced Alchemy
+
+Craft the Philosopher’s Stone with a diamond surrounded by alternating redstone and glowstone dust. Right-click in the air or sneak-right-click for a portable crafting grid. Right-click stone, cobblestone, dirt, sand, or grass to transmute it in place.
+
+Black Matter is the new name for Gray Matter. Existing items, learned entries, and condenser targets still work. Red Matter and the colored tiers upgrade using the previous matter and fuel. Matter blocks compact four items and fuel blocks compact nine. Both can be unpacked in a crafting grid. Infinite Fuel links to your EMC balance when right-clicked in the air and spends 128 EMC per 1,600 furnace ticks. Long-burning fuels refill the furnace timer in chunks so their full duration fits within Paper’s per-burn limit.
+
+Each Black or Red Matter armor piece uses the matching netherite armor piece and four matter. The leather-based sets have custom protection and durability, support smithing trims, and reject enchantments from the enchanting table and anvil.
+
+Gargantuan Stars extend the progression above Colossal. Four empty Colossal Omega Stars craft a Gargantuan Ein. The progression continues through Gargantuan Omega, which holds 3,518,437,208,883,200,000 EMC. Charge them with the same slot in the Transmutation Table.
+
+The Transmutation Table and Energy Condenser share custom-item EMC prices derived from their recipes. Burning a charged star credits its stored EMC as well as its item value. Produced stars start empty. Condensers keep their accumulated EMC when switching targets. Unpriced items stay in the input.
+
+## Power Flowers
+
+All 16 tiers are visible in `/recipes`. Basic has no separate matter item and Final uses a Final Star Shard. Craft a Power Flower from two Compressed Collectors, six Relays, and a Personal EMC Link. The collectors, compressed collectors, and relays serve as crafting components. Place the flower to credit its owner’s personal EMC balance once per second while its chunk is loaded. Basic generates 102 EMC per second and each tier multiplies that rate by six.
+
 ## Personal EMC Link
 
-Craft it with an Energy Condenser in the center, Gray Matter in the corners, and diamonds on the four edges. The link binds to the player who places it. Feed it items by hand or with a hopper to add their EMC to that player's transmutation balance, even while they are offline. Items it cannot convert remain in the input when deposited by hand. Breaking it drops an unbound link.
+Craft it with an Energy Condenser in the center, Black Matter in the corners, and diamonds on the four edges. The link binds to the player who places it. Feed it items by hand or with a hopper to add their EMC to that player's transmutation balance, even while they are offline. Items it cannot convert remain in the input when deposited by hand. Breaking it drops an unbound link.
 
 With the deposit inventory empty, sneak and right-click the link while holding an EMC-priced sample to set its output. The link spends the owner’s EMC to stock up to one stack at a time. Retrieve the output by hand or with a hopper pulling from below. Sneak and right-click with an empty hand to stop producing. Collect the remaining output to return to deposit mode.
 
@@ -127,7 +143,7 @@ The helper adds item textures and removes filler panes from the transmutation me
 
 Build the helper with `bash gradlew -p schematic-helper build` using JDK 25. Its JAR is in `schematic-helper/build/libs/`.
 
-The helper's alchemy textures are adapted from [ProjectE](https://github.com/SinKillerJ/ProjectE/tree/f432b0c66837759fb0731c9144dc53176b949c5d) under the [MIT license](schematic-helper/src/main/resources/LICENSE-ProjectE).
+The helper’s alchemy textures are adapted from [ProjectE](https://github.com/SinKillerJ/ProjectE/tree/f432b0c66837759fb0731c9144dc53176b949c5d) under the [MIT license](schematic-helper/src/main/resources/LICENSE-ProjectE). New tier textures come from [ProjectExpansion](https://github.com/DonovanDMC/ProjectExpansion) under its [MIT license](schematic-helper/src/main/resources/LICENSE-ProjectExpansion).
 
 ## Commands
 | Command | Permission | Default |

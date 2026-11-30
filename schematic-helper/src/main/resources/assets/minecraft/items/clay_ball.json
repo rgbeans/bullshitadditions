@@ -10,6 +10,97 @@
           "type": "minecraft:model",
           "model": "bullshitadditions:item/gray_matter"
         }
+      },
+      {
+        "when": "red_matter",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/red_matter"
+        }
+      },
+      {
+        "when": "magenta_matter",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/magenta_matter"
+        }
+      },
+      {
+        "when": "pink_matter",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/pink_matter"
+        }
+      },
+      {
+        "when": "purple_matter",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/purple_matter"
+        }
+      },
+      {
+        "when": "violet_matter",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/violet_matter"
+        }
+      },
+      {
+        "when": "blue_matter",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/blue_matter"
+        }
+      },
+      {
+        "when": "cyan_matter",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/cyan_matter"
+        }
+      },
+      {
+        "when": "green_matter",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/green_matter"
+        }
+      },
+      {
+        "when": "lime_matter",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/lime_matter"
+        }
+      },
+      {
+        "when": "yellow_matter",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/yellow_matter"
+        }
+      },
+      {
+        "when": "orange_matter",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/orange_matter"
+        }
+      },
+      {
+        "when": "white_matter",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/white_matter"
+        }
+      },
+      {
+        "when": "fading_matter",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/fading_matter"
+        }
       }
     ],
     "fallback": {

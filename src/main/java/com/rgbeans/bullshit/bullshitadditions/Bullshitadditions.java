@@ -59,6 +59,9 @@ public final class Bullshitadditions extends JavaPlugin {
         playerDataManager = new PlayerDataManager(this);
         transmutationTable = new TransmutationTable(this, playerDataManager);
         alchemyStorage = new AlchemyStorage(playerDataManager);
+        ExpansionItems expansion = new ExpansionItems(this, playerDataManager);
+        getServer().getPluginManager().registerEvents(expansion, this);
+        expansion.start();
         getServer().getPluginManager().registerEvents(alchemyStorage, this);
         getServer().getPluginManager().registerEvents(new AlchemyItems(), this);
         PersonalEmcLink emcLink = new PersonalEmcLink(this, playerDataManager);
@@ -205,8 +208,8 @@ public final class Bullshitadditions extends JavaPlugin {
             return giveItem(sender, EnergyCondenser.createItem(), "Energy Condenser");
         }
 
-        if (name.equals("graymatter")) {
-            return giveItem(sender, GrayMatter.create(), "Gray Matter");
+        if (name.equals("graymatter") || name.equals("blackmatter")) {
+            return giveItem(sender, BlackMatter.create(), "Black Matter");
         }
 
         if (name.equals("emc")) {
@@ -300,6 +303,7 @@ public final class Bullshitadditions extends JavaPlugin {
             }
             case "reload" -> {
                 EMCEngine.recalculate(getLogger());
+                registerTransmutableItems();
                 sender.sendMessage("§aEMC reloaded. " + EMCEngine.size() + " items mapped.");
                 return true;
             }
@@ -413,12 +417,9 @@ public final class Bullshitadditions extends JavaPlugin {
         AlchemyItems.shaped(SchematicWand.KEY, "Schematic Wand", SchematicWand.createItem(),
                 new String[]{"  K", " R ", "R  "}, Map.of('K', AlchemyItems.Item.OMEGA, 'R', Material.BREEZE_ROD));
 
-        ItemStack grayMatter = GrayMatter.create();
-        ItemStack legacyGrayMatter = grayMatter.clone();
-        legacyGrayMatter.editMeta(meta -> meta.setCustomModelDataComponent(null));
         AlchemyItems.shaped(AlchemyItems.Item.LINK.key, AlchemyItems.Item.LINK.title, AlchemyItems.Item.LINK.create(),
                 new String[]{"GDG", "DCD", "GDG"}, Map.of(
-                        'G', new RecipeChoice.ExactChoice(grayMatter, legacyGrayMatter), 'D', Material.DIAMOND,
+                        'G', BlackMatter.recipeChoice(), 'D', Material.DIAMOND,
                         'C', EnergyCondenser.recipeChoice()));
 
         ItemStack elevatorItem = Elevator.createItem();
@@ -637,7 +638,7 @@ public final class Bullshitadditions extends JavaPlugin {
 
         ShapedRecipe grayMatterRecipe = new ShapedRecipe(
                 new NamespacedKey(this, "gray_matter"),
-                GrayMatter.create()
+                BlackMatter.create()
         );
         grayMatterRecipe.shape("NNN", "NSN", "NNN");
         grayMatterRecipe.setIngredient('N', Material.NETHERITE_BLOCK);
@@ -650,97 +651,12 @@ public final class Bullshitadditions extends JavaPlugin {
                     ? new ItemStack(Material.NETHER_STAR)
                     : new ItemStack(Material.NETHERITE_BLOCK);
         }
-        RecipeRegistry.register(new RecipeInfo("Gray Matter", GrayMatter.create(), grayMatterIngredients));
+        RecipeRegistry.register(new RecipeInfo("Black Matter", BlackMatter.create(), grayMatterIngredients));
+        ExpansionItems.registerRecipes();
     }
 
     private void registerTransmutableItems() {
-        AlchemyItems.registerTransmutables();
-        registerCraftedTransmutable("elevator", Elevator.MATERIAL, Elevator::createItem, Elevator.KEY);
-        registerCraftedTransmutable("upper", Material.BARREL, Upper::createItem, Upper.KEY);
-        registerCraftedTransmutable("block_breaker", Material.DISPENSER,
-                () -> BlockMachines.createItem(BlockMachines.Kind.BREAKER), BlockMachines.MACHINE);
-        registerCraftedTransmutable("block_placer", Material.DROPPER,
-                () -> BlockMachines.createItem(BlockMachines.Kind.PLACER), BlockMachines.MACHINE);
-
-
-        TransmutationTable.registerTransmutable(new TransmutationTable.TransmutableItem(
-                "energy_condenser",
-                Material.BARREL,
-                EnergyCondenser::createItem,
-                EnergyCondenser.ITEM_KEY,
-                EnergyCondenser.EMC_VALUE
-        ));
-
-        long ttEmc = EMCEngine.get(Material.NETHERITE_INGOT) * 4
-                + EMCEngine.get(Material.REDSTONE) * 4
-                + EMCEngine.get(Material.POLISHED_BLACKSTONE_SLAB);
-        TransmutationTable.registerTransmutable(new TransmutationTable.TransmutableItem(
-                "transmutation_table",
-                Material.PLAYER_HEAD,
-                TransmutationBlock::createItem,
-                TransmutationBlock.KEY,
-                ttEmc
-        ));
-
-        long grayMatterEmc = EMCEngine.get(Material.NETHERITE_BLOCK) * 8
-                + EMCEngine.get(Material.NETHER_STAR);
-        TransmutationTable.registerTransmutable(new TransmutationTable.TransmutableItem(
-                "gray_matter",
-                Material.CLAY_BALL,
-                GrayMatter::create,
-                GrayMatter.KEY,
-                grayMatterEmc
-        ));
-
-        TransmutationTable.registerTransmutable(new TransmutationTable.TransmutableItem(
-                "ammo_box",
-                Material.ENDER_CHEST,
-                AmmoBox::create,
-                AmmoBox.KEY,
-                EMCEngine.get(Material.IRON_BLOCK) * 7
-                        + EMCEngine.get(Material.BUNDLE)
-                        + EMCEngine.get(Material.CHEST)
-        ));
-
-        TransmutationTable.registerTransmutable(new TransmutationTable.TransmutableItem(
-                "target_dummy",
-                Material.TARGET,
-                TargetDummyItem::create,
-                TargetDummyItem.KEY,
-                EMCEngine.get(Material.HAY_BLOCK) * 4
-                        + EMCEngine.get(Material.TARGET)
-        ));
-
-        TransmutationTable.registerTransmutable(new TransmutationTable.TransmutableItem(
-                "heavy_stick",
-                Material.STICK,
-                HeavyStick::create,
-                HeavyStick.KEY,
-                EMCEngine.get(Material.IRON_INGOT) * 2
-        ));
-    }
-
-    private void registerCraftedTransmutable(String key, Material material,
-                                            java.util.function.Supplier<ItemStack> creator, NamespacedKey itemKey) {
-        if (!(getServer().getRecipe(new NamespacedKey(this, key)) instanceof ShapedRecipe recipe)) return;
-        var ingredients = recipe.getIngredientMap();
-        long emc = 0;
-        for (String row : recipe.getShape()) {
-            for (int slot = 0; slot < row.length(); slot++) {
-                ItemStack ingredient = ingredients.get(row.charAt(slot));
-                if (ingredient == null) continue;
-                Long value = EMCEngine.get(ingredient.getType());
-                if (value == null || value <= 0) {
-                    getLogger().warning("Cannot register " + key + " for transmutation: no EMC for " + ingredient.getType());
-                    return;
-                }
-                emc += value * ingredient.getAmount();
-            }
-        }
-        if (emc > 0) {
-            TransmutationTable.registerTransmutable(new TransmutationTable.TransmutableItem(
-                    key, material, creator, itemKey, emc));
-        }
+        TransmutationTable.registerRecipes(getLogger());
     }
 
     private boolean handleMinecartSpeed(CommandSender sender, String[] args) {

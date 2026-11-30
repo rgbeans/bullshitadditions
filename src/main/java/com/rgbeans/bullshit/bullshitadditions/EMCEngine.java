@@ -376,6 +376,10 @@ public final class EMCEngine {
         return String.format("%.1fe%d", mantissa, exponent);
     }
 
+    public static String formatEmc(java.math.BigInteger emc) {
+        return emc.bitLength() < 53 ? formatEmc(emc.longValue()) : String.format("%,d", emc);
+    }
+
     public static String formatEmc(long emc) {
         return formatEmc((double) emc);
     }

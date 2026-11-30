@@ -17,6 +17,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.math.BigInteger;
 import java.util.*;
 import java.util.function.Supplier;
 
@@ -29,28 +30,97 @@ public final class TransmutationTable implements Listener {
             NamespacedKey pdcKey,
             long emc
     ) {
-        boolean matches(ItemStack item) {
-            if (item == null || item.getType() != material || !item.hasItemMeta()) return false;
-            return item.getItemMeta().getPersistentDataContainer().has(pdcKey, PersistentDataType.BOOLEAN);
-        }
     }
 
-    private static final Map<String, TransmutableItem> TRANSMUTABLE = new LinkedHashMap<>();
+    private record Identity(NamespacedKey key, Material material) {}
 
-    public static void registerTransmutable(TransmutableItem item) {
-        TRANSMUTABLE.put(item.key(), item);
+    private static final Map<String, TransmutableItem> TRANSMUTABLE = new LinkedHashMap<>();
+    private static final Map<Identity, TransmutableItem> ITEM_VALUES = new HashMap<>();
+
+    private static Identity identity(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) return null;
+        var data = item.getPersistentDataContainer();
+        for (NamespacedKey key : data.getKeys()) {
+            if (key.getNamespace().equals("bullshitadditions") && data.has(key, PersistentDataType.BOOLEAN)) {
+                return new Identity(key, item.getType());
+            }
+        }
+        return null;
+    }
+
+    static void registerRecipes(java.util.logging.Logger logger) {
+        TRANSMUTABLE.clear();
+        ITEM_VALUES.clear();
+        List<RecipeInfo> remaining = new ArrayList<>(RecipeRegistry.getRecipes());
+        boolean progress;
+        do {
+            progress = false;
+            for (var iterator = remaining.iterator(); iterator.hasNext();) {
+                RecipeInfo recipe = iterator.next();
+                Identity id = identity(recipe.result());
+                if (id == null || ITEM_VALUES.containsKey(id)) {
+                    iterator.remove();
+                    continue;
+                }
+                long cost;
+                try {
+                    cost = recipeCost(recipe);
+                } catch (ArithmeticException ignored) {
+                    iterator.remove();
+                    logger.warning("EMC price exceeds the supported item price for " + recipe.displayName());
+                    continue;
+                }
+                if (cost <= 0) continue;
+                String key = id.key().getKey();
+                if (id.key().equals(EnergyCondenser.ITEM_KEY)) key = "energy_condenser";
+                if (id.key().equals(TargetDummyItem.KEY)) key = "target_dummy";
+                if (id.key().equals(BlockMachines.MACHINE)) {
+                    key = id.material() == Material.DISPENSER ? "block_breaker" : "block_placer";
+                }
+                var item = new TransmutableItem(key, id.material(), () -> recipe.result().asOne(), id.key(),
+                        Math.max(1, cost / recipe.result().getAmount()));
+                TRANSMUTABLE.put(key, item);
+                ITEM_VALUES.put(id, item);
+                iterator.remove();
+                progress = true;
+            }
+        } while (progress);
+        for (RecipeInfo recipe : remaining) logger.warning("No EMC price for " + recipe.displayName());
+    }
+
+    private static long recipeCost(RecipeInfo recipe) {
+        long cost = 0;
+        for (ItemStack ingredient : recipe.ingredients()) {
+            if (ingredient == null || ingredient.isEmpty()) continue;
+            Identity id = identity(ingredient);
+            long value;
+            if (id != null) {
+                TransmutableItem registered = ITEM_VALUES.get(id);
+                if (registered == null) return 0;
+                value = registered.emc();
+            } else {
+                Long base = EMCEngine.get(ingredient.getType());
+                value = base == null ? 1 : Math.max(1, base);
+            }
+            cost = Math.addExact(cost, Math.multiplyExact(value, ingredient.getAmount()));
+        }
+        return cost;
     }
 
     public static TransmutableItem getTransmutable(String key) {
-        return TRANSMUTABLE.get(key);
+        return TRANSMUTABLE.get(key.equals("black_matter") ? "gray_matter" : key);
     }
 
     static TransmutableItem matchTransmutable(ItemStack item) {
-        if (item == null || !item.hasItemMeta()) return null;
-        for (TransmutableItem ti : TRANSMUTABLE.values()) {
-            if (ti.matches(item)) return ti;
-        }
-        return null;
+        return ITEM_VALUES.get(identity(item));
+    }
+
+    static BigInteger burnValue(ItemStack item) {
+        if (item == null || item.isEmpty()) return BigInteger.ZERO;
+        long value = AlchemyItems.value(item);
+        if (value <= 0) return BigInteger.ZERO;
+        return BigInteger.valueOf(value).add(BigInteger.valueOf(AlchemyItems.storedEmc(item)))
+                .multiply(BigInteger.valueOf(item.getAmount()));
     }
 
     private static final int ROWS = 6;
@@ -264,7 +334,7 @@ public final class TransmutationTable implements Listener {
             return;
         }
 
-        if (AlchemyItems.identify(item) != null) return;
+        if (!item.getPersistentDataContainer().isEmpty()) return;
         Material mat = item.getType();
         if (mat != null && mat.isItem() && mat != Material.AIR && EMCEngine.has(mat)) {
             dataManager.get(player.getUniqueId()).learn(mat);
@@ -272,85 +342,31 @@ public final class TransmutationTable implements Listener {
     }
 
     private void handleFurnace(InventoryClickEvent event, Player player) {
-        ItemStack cursor = event.getCursor();
-        if (cursor == null || cursor.isEmpty()) return;
-
-        TransmutableItem custom = matchTransmutable(cursor);
-        if (custom != null) {
-            PlayerData data = dataManager.get(player.getUniqueId());
-            int amount = cursor.getAmount();
-            long earned = custom.emc() * amount;
-            data.learnCustom(custom.key());
-            data.addEmc(earned);
-            event.setCursor(null);
-
-            player.playSound(player.getLocation(), Sound.BLOCK_FURNACE_FIRE_CRACKLE, 0.5f, 1.0f);
-            player.sendActionBar(ChatColor.GREEN + "+" + EMCEngine.formatEmc(earned) + " EMC");
+        if (burn(player, event.getCursor())) {
+            player.setItemOnCursor(null);
             refresh(player);
-            return;
         }
-
-        Material mat = cursor.getType();
-        if (hasCustomMeta(cursor)) {
-            player.sendActionBar(ChatColor.RED + "Custom items cannot be burned!");
-            return;
-        }
-        Long emcValue = EMCEngine.get(mat);
-        if (emcValue == null) {
-            player.sendActionBar(ChatColor.RED + "This item has no EMC value!");
-            return;
-        }
-
-        PlayerData data = dataManager.get(player.getUniqueId());
-        int amount = cursor.getAmount();
-        long earned = emcValue * amount;
-        data.learn(mat);
-        data.addEmc(earned);
-        event.setCursor(null);
-
-        player.playSound(player.getLocation(), Sound.BLOCK_FURNACE_FIRE_CRACKLE, 0.5f, 1.0f);
-        player.sendActionBar(ChatColor.GREEN + "+" + EMCEngine.formatEmc(earned) + " EMC");
-
-        refresh(player);
     }
 
     private void burnStack(Player player, ItemStack stack) {
-        TransmutableItem custom = matchTransmutable(stack);
-        if (custom != null) {
-            PlayerData data = dataManager.get(player.getUniqueId());
-            int amount = stack.getAmount();
-            long earned = custom.emc() * amount;
-            data.learnCustom(custom.key());
-            data.addEmc(earned);
+        if (burn(player, stack)) {
             stack.setAmount(0);
-
-            player.playSound(player.getLocation(), Sound.BLOCK_FURNACE_FIRE_CRACKLE, 0.5f, 1.0f);
-            player.sendActionBar(ChatColor.GREEN + "+" + EMCEngine.formatEmc(earned) + " EMC");
             refresh(player);
-            return;
         }
+    }
 
-        Material mat = stack.getType();
-        if (hasCustomMeta(stack)) {
-            player.sendActionBar(ChatColor.RED + "Renamed or custom items cannot be burned!");
-            return;
+    private boolean burn(Player player, ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return false;
+        BigInteger earned = burnValue(stack);
+        if (earned.signum() == 0) {
+            player.sendActionBar(ChatColor.RED + "This item has no EMC value.");
+            return false;
         }
-        Long emcValue = EMCEngine.get(mat);
-        if (emcValue == null) {
-            player.sendActionBar(ChatColor.RED + "This item has no EMC value!");
-            return;
-        }
-
-        PlayerData data = dataManager.get(player.getUniqueId());
-        int amount = stack.getAmount();
-        long earned = emcValue * amount;
-        data.learn(mat);
-        data.addEmc(earned);
-        stack.setAmount(0);
-
+        learnItem(player, stack);
+        dataManager.get(player.getUniqueId()).addEmc(earned);
         player.playSound(player.getLocation(), Sound.BLOCK_FURNACE_FIRE_CRACKLE, 0.5f, 1.0f);
         player.sendActionBar(ChatColor.GREEN + "+" + EMCEngine.formatEmc(earned) + " EMC");
-        refresh(player);
+        return true;
     }
 
     private void handleBuy(InventoryClickEvent event, Player player, int slot) {
@@ -365,7 +381,7 @@ public final class TransmutationTable implements Listener {
 
         Material mat = clicked.getType();
         Long emcValue = EMCEngine.get(mat);
-        if (emcValue == null) return;
+        if (emcValue == null || emcValue <= 0) return;
 
         PlayerData data = dataManager.get(player.getUniqueId());
         int amount = 1;
@@ -386,25 +402,17 @@ public final class TransmutationTable implements Listener {
             return;
         }
 
-        ItemStack toGive = new ItemStack(mat, amount);
-        HashMap<Integer, ItemStack> leftover = player.getInventory().addItem(toGive);
-        if (!leftover.isEmpty()) {
-            data.addEmc(cost);
-            player.sendActionBar(ChatColor.RED + "Inventory full!");
-            return;
-        }
-
-        player.sendActionBar(ChatColor.GREEN + "-" + EMCEngine.formatEmc(cost) + " EMC");
-        refresh(player);
+        finishPurchase(player, data, new ItemStack(mat, amount), emcValue, amount);
     }
 
     private void buyCustom(Player player, TransmutableItem custom, boolean shiftClick) {
         PlayerData data = dataManager.get(player.getUniqueId());
         long emcValue = custom.emc();
+        ItemStack toGive = custom.creator().get();
         int amount = 1;
 
         if (shiftClick) {
-            int maxStack = custom.material().getMaxStackSize();
+            int maxStack = toGive.getMaxStackSize();
             long affordable = data.wholeEmcUpTo(Long.MAX_VALUE) / emcValue;
             amount = (int) Math.min(maxStack, Math.min(affordable, Integer.MAX_VALUE));
             if (amount == 0) {
@@ -419,16 +427,19 @@ public final class TransmutationTable implements Listener {
             return;
         }
 
-        ItemStack toGive = custom.creator().get();
         toGive.setAmount(amount);
-        HashMap<Integer, ItemStack> leftover = player.getInventory().addItem(toGive);
-        if (!leftover.isEmpty()) {
-            data.addEmc(cost);
+        finishPurchase(player, data, toGive, emcValue, amount);
+    }
+
+    private void finishPurchase(Player player, PlayerData data, ItemStack item, long price, int amount) {
+        var leftover = player.getInventory().addItem(item);
+        int rejected = leftover.values().stream().mapToInt(ItemStack::getAmount).sum();
+        data.addEmc(price * rejected);
+        if (amount == rejected) {
             player.sendActionBar(ChatColor.RED + "Inventory full!");
             return;
         }
-
-        player.sendActionBar(ChatColor.GREEN + "-" + EMCEngine.formatEmc(cost) + " EMC");
+        player.sendActionBar(ChatColor.GREEN + "-" + EMCEngine.formatEmc(price * (amount - rejected)) + " EMC");
         refresh(player);
     }
 
@@ -446,9 +457,4 @@ public final class TransmutationTable implements Listener {
         return item;
     }
 
-    private boolean hasCustomMeta(ItemStack item) {
-        if (item == null || !item.hasItemMeta()) return false;
-        ItemMeta meta = item.getItemMeta();
-        return meta.hasDisplayName() || meta.hasLore() || !meta.getPersistentDataContainer().isEmpty();
-    }
 }
