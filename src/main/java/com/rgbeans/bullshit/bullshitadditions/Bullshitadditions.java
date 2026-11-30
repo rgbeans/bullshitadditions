@@ -90,6 +90,7 @@ public final class Bullshitadditions extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new TargetDummyListener(), this);
         getServer().getPluginManager().registerEvents(new AmmoBoxListener(), this);
         getServer().getPluginManager().registerEvents(recipeGui, this);
+        getServer().getPluginManager().registerEvents(new HelperDownload(this), this);
         getServer().getPluginManager().registerEvents(transmutationTable, this);
         getServer().getPluginManager().registerEvents(new TransmutationBlock(transmutationTable), this);
         getServer().getPluginManager().registerEvents(energyCondenser, this);

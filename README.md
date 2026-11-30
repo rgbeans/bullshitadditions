@@ -115,6 +115,8 @@ The shared Alchemical Chest and personal Alchemical Pouch each hold 54 stacks. P
 
 Craft it with an Energy Condenser in the center, Gray Matter in the corners, and diamonds on the four edges. The link binds to the player who places it. Feed it items by hand or with a hopper to add their EMC to that player's transmutation balance, even while they are offline. Items it cannot convert remain in the input when deposited by hand. Breaking it drops an unbound link.
 
+With the deposit inventory empty, sneak and right-click the link while holding an EMC-priced sample to set its output. The link spends the owner’s EMC to stock up to one stack at a time. Retrieve the output by hand or with a hopper pulling from below. Sneak and right-click with an empty hand to stop producing. Collect the remaining output to return to deposit mode.
+
 ## Schematic Wand
 
 Craft it with an empty Klein Star Omega in the top-right slot and Breeze Rods in the center and bottom-left. Install the Fabric schematic helper alongside Fabric API, Litematica, and MaLiLib on Minecraft 26.1.2. Load and render a Litematica placement, aim at a schematic block, and right-click to copy its block state. The wand requires the helper to place or replace blocks.
@@ -157,7 +159,9 @@ The helper's alchemy textures are adapted from [ProjectE](https://github.com/Sin
 While holding a Pistol or Rifle, a sidebar displays live counts of iron and gold nuggets across your inventory and ammo boxes.
 
 ## Recipe GUI
-`/recipes` opens a double-chest overview of all custom items. Click any item to see its recipe in a scrollable detail view. A crafting table icon returns to the overview.
+`/recipes` opens a paginated overview of the custom items. Click an item to see its recipe, then click a custom ingredient to see how to craft it. The crafting table icon returns to the overview.
+
+The paper at the bottom center sends a clickable link to the latest helper download in chat. Players without the helper also receive the link shortly after joining.
 
 ## Permissions
 All permissions work with LuckPerms. Grant all with `bullshitadditions.*`.

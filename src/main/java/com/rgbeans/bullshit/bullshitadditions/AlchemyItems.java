@@ -81,7 +81,8 @@ final class AlchemyItems implements Listener {
                 if (capacity > 0 || this == CHEST || this == POUCH) meta.setMaxStackSize(1);
                 if (this == LINK) {
                     meta.setEnchantmentGlintOverride(true);
-                    meta.lore(List.of(Component.text("Imports items into the placer’s EMC balance", NamedTextColor.GRAY)));
+                    meta.lore(List.of(Component.text("Imports items into the placer’s EMC balance", NamedTextColor.GRAY),
+                            Component.text("Sneak + right-click with a sample to configure output", NamedTextColor.GRAY)));
                 }
                 if (burnTicks > 0) meta.lore(List.of(Component.text("Smelts " + burnTicks / 200 + " items", NamedTextColor.GRAY)));
                 if (repair(this) > 0) meta.lore(List.of(Component.text("Right-click to repair the item in your offhand", NamedTextColor.GRAY)));
