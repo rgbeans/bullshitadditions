@@ -2,7 +2,7 @@ plugins {
     id 'net.fabricmc.fabric-loom' version '1.17.21'
 }
 
-version = '1.8'
+version = '1.10'
 group = 'com.rgbeans.bullshit'
 
 repositories {

@@ -138,6 +138,10 @@ The Transmutation Table and Energy Condenser share custom-item EMC prices derive
 
 All 16 tiers are visible in `/recipes`. Basic has no separate matter item and Final uses a Final Star Shard. Craft a Power Flower from two Compressed Collectors, six Relays, and a Personal EMC Link. The collectors, compressed collectors, and relays serve as crafting components. Place the flower to credit its owner’s personal EMC balance once per second while its chunk is loaded. Basic generates 102 EMC per second and each tier multiplies that rate by six.
 
+Power Flowers place as flower pots. Empty legacy flower barrels convert on chunk load when the pot has a supported position. The owner stays linked. You can also break and replant a legacy flower to convert it. Older compressed collectors still work in Power Flower recipes.
+
+Place a Compact Sun directly below a Power Flower to multiply its output by ten. Craft it with Yellow Matter in the center, Yellow Fuel Blocks on the edges, and Final Star Shards in the corners.
+
 ## Personal EMC Link
 
 Craft it with an Energy Condenser in the center, Black Matter in the corners, and diamonds on the four edges. The link binds to the player who places it. Feed it items by hand or with a hopper to add their EMC to that player's transmutation balance, even while they are offline. Items it cannot convert remain in the input when deposited by hand. Breaking it drops an unbound link.
@@ -152,9 +156,11 @@ Carry a charged Klein, Magnum, or Colossal Star. The wand spends the new block's
 
 The helper adds item textures and removes filler panes from the transmutation menu.
 
+Helper v1.10 uses the original ProjectE and ProjectExpansion models and textures for Matter Blocks, Fuel Blocks, Collectors, Relays, Compressed Collectors, Power Flowers, and Compact Sun. The helper also renders placed Matter Blocks, Fuel Blocks, Power Flowers, and Compact Suns. Vanilla clients can place, break, and use these blocks with their vanilla base appearance.
+
 Build the helper with `bash gradlew -p schematic-helper build` using JDK 25. Its JAR is in `schematic-helper/build/libs/`.
 
-The helper’s alchemy textures are adapted from [ProjectE](https://github.com/SinKillerJ/ProjectE/tree/f432b0c66837759fb0731c9144dc53176b949c5d) under the [MIT license](schematic-helper/src/main/resources/LICENSE-ProjectE). New tier textures come from [ProjectExpansion](https://github.com/DonovanDMC/ProjectExpansion) under its [MIT license](schematic-helper/src/main/resources/LICENSE-ProjectExpansion).
+The helper’s alchemy assets are adapted from [ProjectE](https://github.com/SinKillerJ/ProjectE/tree/f432b0c66837759fb0731c9144dc53176b949c5d) under the [MIT license](schematic-helper/src/main/resources/LICENSE-ProjectE). Tier assets and the Power Flower model come from [ProjectExpansion](https://github.com/DonovanDMC/ProjectExpansion/tree/eccd76de193dff4df3b94f50dc8e0e001a444080) under its [MIT license](schematic-helper/src/main/resources/LICENSE-ProjectExpansion).
 
 ## Commands
 | Command | Permission | Default |
