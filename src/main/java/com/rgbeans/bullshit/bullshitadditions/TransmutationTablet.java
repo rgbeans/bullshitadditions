@@ -27,6 +27,7 @@ final class TransmutationTablet implements Listener {
         item.editMeta(meta -> {
             meta.displayName(Component.text("Transmutation Tablet", NamedTextColor.LIGHT_PURPLE));
             meta.lore(java.util.List.of(Component.text("Right-click to transmute", NamedTextColor.GRAY)));
+            AlchemyItems.skin(meta, "transmutation_tablet");
             meta.setEnchantmentGlintOverride(true);
             meta.getPersistentDataContainer().set(KEY, PersistentDataType.BOOLEAN, true);
         });

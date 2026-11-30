@@ -57,15 +57,13 @@ final class SchematicWand implements Listener {
     private static final int HEADER_BYTES = Integer.BYTES * 4;
 
     private final JavaPlugin plugin;
-    private final PlayerDataManager playerData;
     private final Map<UUID, Request> requests = new HashMap<>();
     private int sequence;
 
     private record Request(int id, UUID world, long issued, boolean used) {}
 
-    SchematicWand(JavaPlugin plugin, PlayerDataManager playerData) {
+    SchematicWand(JavaPlugin plugin) {
         this.plugin = plugin;
-        this.playerData = playerData;
         var messenger = plugin.getServer().getMessenger();
         messenger.registerOutgoingPluginChannel(plugin, QUERY);
         messenger.registerIncomingPluginChannel(plugin, TARGET, (channel, player, data) -> onTarget(player, data));
@@ -75,8 +73,9 @@ final class SchematicWand implements Listener {
         ItemStack item = new ItemStack(Material.BREEZE_ROD);
         item.editMeta(meta -> {
             meta.displayName(Component.text("Schematic Wand", NamedTextColor.AQUA));
-            meta.lore(List.of(Component.text("Right-click to build from Litematica using EMC", NamedTextColor.GRAY),
-                    Component.text("Requires the Fabric helper", NamedTextColor.GRAY)));
+            meta.lore(List.of(Component.text("Powered by a charged EMC star", NamedTextColor.GRAY),
+                    Component.text("Requires Litematica and the Fabric schematic helper", NamedTextColor.GRAY)));
+            AlchemyItems.skin(meta, "schematic_wand");
             meta.setEnchantmentGlintOverride(true);
             meta.getPersistentDataContainer().set(KEY, PersistentDataType.BOOLEAN, true);
         });
@@ -85,16 +84,20 @@ final class SchematicWand implements Listener {
 
     @EventHandler
     public void onUse(PlayerInteractEvent event) {
+        if (event.getHand() == EquipmentSlot.OFF_HAND && event.getAction().isRightClick()
+                && isWand(event.getPlayer().getInventory().getItemInMainHand())) {
+            event.setCancelled(true);
+            return;
+        }
         if (event.getHand() != EquipmentSlot.HAND || !event.getAction().isRightClick() || !isWand(event.getItem())
                 || event.getAction() == Action.RIGHT_CLICK_BLOCK && event.useInteractedBlock() == Event.Result.DENY) return;
         event.setCancelled(true);
         Player player = event.getPlayer();
         if (!canBuild(player)) return;
-        if (!player.getListeningPluginChannels().contains(QUERY)) {
-            tell(player, "Install the Schematic Wand Fabric helper to use this item.");
+        if (!hasHelper(player)) {
+            tell(player, "Install the Fabric schematic helper and Litematica to use this wand.");
             return;
         }
-
         long now = System.nanoTime();
         Request previous = requests.get(player.getUniqueId());
         if (previous != null && now - previous.issued() < MIN_INTERVAL_NS) return;
@@ -103,13 +106,17 @@ final class SchematicWand implements Listener {
         player.sendPluginMessage(plugin, QUERY, ByteBuffer.allocate(Integer.BYTES).putInt(request.id()).array());
     }
 
+    static boolean hasHelper(Player player) {
+        return player.getListeningPluginChannels().contains(QUERY);
+    }
+
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         requests.remove(event.getPlayer().getUniqueId());
     }
 
     private void onTarget(Player player, byte[] payload) {
-        if (payload.length <= HEADER_BYTES || payload.length > 512 || !canBuild(player)
+        if (payload.length <= HEADER_BYTES || payload.length > 512 || !canBuild(player) || !hasHelper(player)
                 || !isWand(player.getInventory().getItemInMainHand())) return;
 
         ByteBuffer packet = ByteBuffer.wrap(payload);
@@ -137,12 +144,7 @@ final class SchematicWand implements Listener {
         if (obstruction != null && !target.equals(obstruction.getHitBlock())
                 && obstruction.getHitPosition().distanceSquared(eye.toVector())
                 < hit.getHitPosition().distanceSquared(eye.toVector())) return;
-        if (!player.isOp() && world.equals(plugin.getServer().getWorlds().getFirst())) {
-            Location spawn = world.getSpawnLocation();
-            int radius = plugin.getServer().getSpawnRadius();
-            if (radius > 0 && Math.abs(x - spawn.getBlockX()) <= radius
-                    && Math.abs(z - spawn.getBlockZ()) <= radius) return;
-        }
+        if (!canEdit(player, target)) return;
 
         BlockData desired;
         try {
@@ -152,6 +154,18 @@ final class SchematicWand implements Listener {
             return;
         }
         place(player, target, cell, hit.getHitBlockFace(), desired);
+    }
+
+    private boolean canEdit(Player player, Block target) {
+        var world = player.getWorld();
+        if (target.getY() < world.getMinHeight() || target.getY() >= world.getMaxHeight()
+                || !world.isChunkLoaded(target.getX() >> 4, target.getZ() >> 4)
+                || !world.getWorldBorder().isInside(target.getLocation().add(0.5, 0.5, 0.5))) return false;
+        if (player.isOp() || !world.equals(plugin.getServer().getWorlds().getFirst())) return true;
+        Location spawn = world.getSpawnLocation();
+        int radius = plugin.getServer().getSpawnRadius();
+        return radius <= 0 || Math.abs(target.getX() - spawn.getBlockX()) > radius
+                || Math.abs(target.getZ() - spawn.getBlockZ()) > radius;
     }
 
     private void place(Player player, Block target, BoundingBox cell, BlockFace face, BlockData desired) {
@@ -173,9 +187,8 @@ final class SchematicWand implements Listener {
 
         if (placementCost > Long.MAX_VALUE - removalCost) return;
         long cost = placementCost + removalCost;
-        PlayerData balance = playerData.get(player.getUniqueId());
-        if (balance.emc() < cost) {
-            tell(player, "You need " + cost + " EMC.");
+        if (!AlchemyItems.spendStar(player, cost, false)) {
+            tell(player, "You need an EMC star with at least " + cost + " EMC.");
             return;
         }
         if (replacing) {
@@ -190,7 +203,7 @@ final class SchematicWand implements Listener {
             BlockPlaceEvent placement = new BlockPlaceEvent(target, before, target.getRelative(face),
                     new ItemStack(desired.getPlacementMaterial()), player, true, EquipmentSlot.HAND);
             if (!placement.callEvent() || !placement.canBuild() || !target.getBlockData().equals(desired)
-                    || !balance.spendEmc(cost)) return;
+                    || !AlchemyItems.spendStar(player, cost, true)) return;
         } finally {
             before.update(true, false);
         }

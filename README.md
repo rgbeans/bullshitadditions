@@ -87,18 +87,47 @@ Right-click the enchanted popped chorus fruit to open your transmutation table f
 | Left | Center | Right |
 | --- | --- | --- |
 | Shulker Shell | End Rod | Shulker Shell |
-| Breeze Rod | Gray Matter | Breeze Rod |
+| Breeze Rod | Magnum Star Omega | Breeze Rod |
 | Shulker Shell | Conduit | Shulker Shell |
+
+## Alchemy
+
+All recipes are available in `/recipes`. Open the Transmutation Table or Tablet, pick up a Klein Star onto your inventory cursor, and left-click the **Klein Star Charger** to fill it from your EMC balance. Right-click the charger to return the star's charge to your balance.
+
+| Klein Star | EMC capacity |
+| --- | ---: |
+| Ein | 50,000 |
+| Zwei | 200,000 |
+| Drei | 800,000 |
+| Vier | 3,200,000 |
+| Sphere | 12,800,000 |
+| Omega | 51,200,000 |
+
+Craft Klein Star Ein from eight Mobius Fuel around a diamond. Four empty stars of the same tier upgrade to one star of the next tier. After Klein Star Omega, the progression continues through Magnum Ein–Omega (204,800,000–209,715,200,000 EMC) and then Colossal Ein–Omega (838,860,800,000–858,993,459,200,000 EMC). The same charger works with all three families. Discharge a star before using it in any recipe.
+
+Four coal make Alchemical Coal, four Alchemical Coal make Mobius Fuel, and four Mobius Fuel make Aeternalis Fuel. They smelt 32, 128, and 512 items per fuel, respectively.
+
+Each Covalence Dust recipe yields 40 dust. Hold dust in your main hand and right-click to repair the damaged item in your offhand. Low, Medium, and High dust restore up to 16, 128, and 512 durability per use.
+
+The shared Alchemical Chest and personal Alchemical Pouch each hold 54 stacks. Place and right-click the chest, or right-click the pouch in your main hand. All pouches open the same storage for the player holding them. The Energy Condenser recipe now uses an Alchemical Chest in its center.
+
+## Personal EMC Link
+
+Craft it with an Energy Condenser in the center, Gray Matter in the corners, and diamonds on the four edges. The link binds to the player who places it. Feed it items by hand or with a hopper to add their EMC to that player's transmutation balance, even while they are offline. Items it cannot convert remain in the input when deposited by hand. Breaking it drops an unbound link.
+
+With the deposit inventory empty, sneak and right-click the link while holding an EMC-priced sample to set its output. The link spends the owner’s EMC to stock up to one stack at a time. Retrieve the output by hand or with a hopper pulling from below. Sneak and right-click with an empty hand to stop producing. Collect the remaining output to return to deposit mode.
 
 ## Schematic Wand
 
-Craft it with Gray Matter in the top-right slot, a Breeze Rod in the center, and a Breeze Rod in the bottom-left slot. Both new recipes are listed in `/recipes`.
+Craft it with an empty Klein Star Omega in the top-right slot and Breeze Rods in the center and bottom-left. Install the Fabric schematic helper alongside Fabric API, Litematica, and MaLiLib on Minecraft 26.1.2. Load and render a Litematica placement, aim at a schematic block, and right-click to copy its block state. The wand requires the helper to place or replace blocks.
 
-Install the schematic helper in your **client** mods folder alongside Fabric API, Litematica, and MaLiLib for Minecraft 26.1.2. The server uses the Paper plugin JAR. Load and render a Litematica placement, hold the wand in your main hand, aim at a schematic block, and right-click.
+Carry a charged Klein, Magnum, or Colossal Star. The wand spends the new block's EMC plus the replaced block's EMC, if any, from a single star with enough charge. Replaced blocks do not drop items. Matching blocks and rejected edits cost zero. Block entities, multi-block structures, and blocks without an EMC price are skipped.
 
-The wand places one block at a time within 4.5 blocks. It copies the schematic block state and spends the new block's EMC plus the replaced block's EMC, if any. Replaced blocks do not drop items. Matching blocks and rejected edits cost zero. Block entities, multi-block structures, and blocks without an EMC price are skipped.
+The helper adds item textures and removes filler panes from the transmutation menu.
 
 Build the helper with `bash gradlew -p schematic-helper build` using JDK 25. Its JAR is in `schematic-helper/build/libs/`.
+
+The helper's alchemy textures are adapted from [ProjectE](https://github.com/SinKillerJ/ProjectE/tree/f432b0c66837759fb0731c9144dc53176b949c5d) under the [MIT license](schematic-helper/src/main/resources/LICENSE-ProjectE).
 
 ## Commands
 | Command | Permission | Default |
@@ -130,7 +159,9 @@ Build the helper with `bash gradlew -p schematic-helper build` using JDK 25. Its
 While holding a Pistol or Rifle, a sidebar displays live counts of iron and gold nuggets across your inventory and ammo boxes.
 
 ## Recipe GUI
-`/recipes` opens a double-chest overview of all custom items. Click any item to see its recipe in a scrollable detail view. A crafting table icon returns to the overview.
+`/recipes` opens a paginated overview of the custom items. Click an item to see its recipe, then click a custom ingredient to see how to craft it. The crafting table icon returns to the overview.
+
+The paper at the bottom center sends a clickable link to the latest helper download in chat. Players without the helper also receive the link shortly after joining.
 
 ## Permissions
 All permissions work with LuckPerms. Grant all with `bullshitadditions.*`.

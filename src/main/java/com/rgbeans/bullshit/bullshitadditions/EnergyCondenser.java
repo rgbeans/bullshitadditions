@@ -121,9 +121,9 @@ public final class EnergyCondenser implements Listener {
             ItemStack item = inv.getItem(i);
             if (item == null || item.isEmpty()) continue;
             if (GrayMatter.isItem(item) || target != null && item.isSimilar(target.item())) continue;
-            if (hasCustomMeta(item)) { inv.setItem(i, null); continue; }
-            Long value = EMCEngine.get(item.getType());
-            if (value != null) {
+            if (AlchemyItems.identify(item) != null && AlchemyItems.value(item) <= 0) continue;
+            long value = AlchemyItems.value(item);
+            if (value > 0) {
                 stored = Math.min(MAX_EMC, stored + value * item.getAmount());
                 inv.setItem(i, null);
             } else {
@@ -264,11 +264,19 @@ public final class EnergyCondenser implements Listener {
                 ChatColor.GRAY + "Works with hoppers for automation",
                 ChatColor.DARK_GRAY + "Own EMC: " + EMCEngine.formatEmc(EMC_VALUE)
         ));
+        AlchemyItems.skin(meta, "energy_condenser");
         meta.setEnchantmentGlintOverride(true);
         meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
         meta.getPersistentDataContainer().set(ITEM_KEY, PersistentDataType.BOOLEAN, true);
         item.setItemMeta(meta);
         return item;
+    }
+
+    static org.bukkit.inventory.RecipeChoice.ExactChoice recipeChoice() {
+        ItemStack current = createItem();
+        ItemStack legacy = current.clone();
+        legacy.editMeta(meta -> meta.setCustomModelDataComponent(null));
+        return new org.bukkit.inventory.RecipeChoice.ExactChoice(current, legacy);
     }
 
     public static boolean isItem(ItemStack item) {
@@ -430,7 +438,7 @@ public final class EnergyCondenser implements Listener {
         if (event.getDestination().getHolder() instanceof Barrel barrel
                 && barrel.getPersistentDataContainer().has(BLOCK_KEY, PersistentDataType.BOOLEAN)) {
             ItemStack item = event.getItem();
-            if (item != null && !item.isEmpty() && (hasCustomMeta(item) || !EMCEngine.has(item.getType()))) {
+            if (item != null && !item.isEmpty() && AlchemyItems.value(item) <= 0) {
                 event.setCancelled(true);
             }
         }
