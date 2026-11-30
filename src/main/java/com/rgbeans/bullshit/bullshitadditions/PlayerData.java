@@ -4,6 +4,7 @@ import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -35,11 +36,15 @@ public final class PlayerData {
     }
 
     String serializedEmc() {
-        return emc.toPlainString();
+        return emc.stripTrailingZeros().toPlainString();
     }
 
     long wholeEmcUpTo(long cap) {
         return emc.min(BigDecimal.valueOf(cap)).longValue();
+    }
+
+    public void addEmc(BigInteger amount) {
+        if (amount.signum() > 0) emc = emc.add(new BigDecimal(amount));
     }
 
     public void addEmc(long amount) {

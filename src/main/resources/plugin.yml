@@ -98,9 +98,10 @@ commands:
     usage: /energycondenser
     permission: bullshitadditions.energycondenser
     permission-message: You do not have permission.
-  graymatter:
-    description: Gives you a Gray Matter item
-    usage: /graymatter
+  blackmatter:
+    aliases: [graymatter]
+    description: Gives you a Black Matter item
+    usage: /blackmatter
     permission: bullshitadditions.graymatter
     permission-message: You do not have permission.
 
@@ -160,5 +161,5 @@ permissions:
     description: Allows spawning an Energy Condenser item
     default: op
   bullshitadditions.graymatter:
-    description: Allows spawning a Gray Matter item
+    description: Allows spawning a Black Matter item
     default: op

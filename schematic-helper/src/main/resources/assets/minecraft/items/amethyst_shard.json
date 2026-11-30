@@ -208,6 +208,48 @@
             }
           ]
         }
+      },
+      {
+        "when": "gargantuan_star_ein",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/gargantuan_star_ein"
+        }
+      },
+      {
+        "when": "gargantuan_star_zwei",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/gargantuan_star_zwei"
+        }
+      },
+      {
+        "when": "gargantuan_star_drei",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/gargantuan_star_drei"
+        }
+      },
+      {
+        "when": "gargantuan_star_vier",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/gargantuan_star_vier"
+        }
+      },
+      {
+        "when": "gargantuan_star_sphere",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/gargantuan_star_sphere"
+        }
+      },
+      {
+        "when": "gargantuan_star_omega",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/gargantuan_star_omega"
+        }
       }
     ],
     "fallback": {

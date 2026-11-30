@@ -8,7 +8,6 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.inventory.FurnaceBurnEvent;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -52,6 +51,12 @@ final class AlchemyItems implements Listener {
         COLOSSAL_VIER("colossal_star_vier", "Colossal Star Vier", Material.AMETHYST_SHARD, 0, 53_687_091_200_000L),
         COLOSSAL_SPHERE("colossal_star_sphere", "Colossal Star Sphere", Material.AMETHYST_SHARD, 0, 214_748_364_800_000L),
         COLOSSAL_OMEGA("colossal_star_omega", "Colossal Star Omega", Material.AMETHYST_SHARD, 0, 858_993_459_200_000L),
+        GARGANTUAN_EIN("gargantuan_star_ein", "Gargantuan Star Ein", Material.AMETHYST_SHARD, 0, 3_435_973_836_800_000L),
+        GARGANTUAN_ZWEI("gargantuan_star_zwei", "Gargantuan Star Zwei", Material.AMETHYST_SHARD, 0, 13_743_895_347_200_000L),
+        GARGANTUAN_DREI("gargantuan_star_drei", "Gargantuan Star Drei", Material.AMETHYST_SHARD, 0, 54_975_581_388_800_000L),
+        GARGANTUAN_VIER("gargantuan_star_vier", "Gargantuan Star Vier", Material.AMETHYST_SHARD, 0, 219_902_325_555_200_000L),
+        GARGANTUAN_SPHERE("gargantuan_star_sphere", "Gargantuan Star Sphere", Material.AMETHYST_SHARD, 0, 879_609_302_220_800_000L),
+        GARGANTUAN_OMEGA("gargantuan_star_omega", "Gargantuan Star Omega", Material.AMETHYST_SHARD, 0, 3_518_437_208_883_200_000L),
         LINK("personal_emc_link", "Personal EMC Link", Material.BARREL, 0, 0),
         CHEST("alchemical_chest", "Alchemical Chest", Material.BARREL, 0, 0),
         POUCH("alchemical_pouch", "Alchemical Pouch", Material.RABBIT_HIDE, 0, 0);
@@ -142,7 +147,7 @@ final class AlchemyItems implements Listener {
     }
 
     static boolean spendStar(Player player, long cost, boolean debit) {
-        if (cost <= 0 || cost > Item.COLOSSAL_OMEGA.capacity) return false;
+        if (cost <= 0 || cost > Item.GARGANTUAN_OMEGA.capacity) return false;
         var inventory = player.getInventory();
         ItemStack[] slots = inventory.getStorageContents();
         for (int i = 0; i <= slots.length; i++) {
@@ -161,38 +166,28 @@ final class AlchemyItems implements Listener {
         return false;
     }
 
-    static void registerTransmutables() {
-        register(Item.COAL, 4 * value(Material.COAL));
-        register(Item.MOBIUS, 16 * value(Material.COAL));
-        register(Item.AETERNALIS, 64 * value(Material.COAL));
-        register(Item.LOW, (8 * value(Material.COBBLESTONE) + value(Material.CHARCOAL)) / 40);
-        register(Item.MEDIUM, (value(Material.IRON_INGOT) + value(Material.REDSTONE)) / 40);
-        register(Item.HIGH, (value(Material.DIAMOND) + value(Material.COAL)) / 40);
-    }
-
     static long value(ItemStack stack) {
-        Item item = identify(stack);
-        if (item != null) {
-            var registered = TransmutationTable.getTransmutable(item.key.getKey());
-            return registered == null ? 0 : registered.emc();
-        }
-        return stack.hasItemMeta() ? 0 : value(stack.getType());
-    }
-
-    private static void register(Item item, long cost) {
-        if (cost > 0) TransmutationTable.registerTransmutable(new TransmutationTable.TransmutableItem(
-                item.key.getKey(), item.material, item::create, item.key, cost));
-    }
-
-    private static long value(Material material) {
-        Long value = EMCEngine.get(material);
+        var custom = TransmutationTable.matchTransmutable(stack);
+        if (custom != null) return custom.emc();
+        if (!stack.getPersistentDataContainer().isEmpty()) return 0;
+        var meta = stack.getItemMeta();
+        if (meta instanceof org.bukkit.inventory.meta.BundleMeta bundle && bundle.hasItems()
+                || meta instanceof org.bukkit.inventory.meta.BlockStateMeta block && block.hasBlockState()
+                && block.getBlockState() instanceof org.bukkit.inventory.InventoryHolder container
+                && !container.getInventory().isEmpty()) return 0;
+        Long value = EMCEngine.get(stack.getType());
         return value == null ? 0 : value;
     }
 
+    static long storedEmc(ItemStack stack) {
+        Item star = identify(stack);
+        return star == null || star.capacity == 0 ? 0 : charge(stack, star);
+    }
+
     static void registerRecipes() {
-        shapeless(Item.COAL, 1, Material.COAL, 4);
-        shapeless(Item.MOBIUS, 1, Item.COAL, 4);
-        shapeless(Item.AETERNALIS, 1, Item.MOBIUS, 4);
+        FuelCrafting.register(Item.COAL.key, Item.COAL.title, Item.COAL.create(), new ItemStack(Material.COAL));
+        FuelCrafting.register(Item.MOBIUS.key, Item.MOBIUS.title, Item.MOBIUS.create(), Item.COAL.create());
+        FuelCrafting.register(Item.AETERNALIS.key, Item.AETERNALIS.title, Item.AETERNALIS.create(), Item.MOBIUS.create());
         shapeless(Item.LOW, 40, Material.COBBLESTONE, 8, Material.CHARCOAL, 1);
         shapeless(Item.MEDIUM, 40, Material.IRON_INGOT, 1, Material.REDSTONE, 1);
         shapeless(Item.HIGH, 40, Material.DIAMOND, 1, Material.COAL, 1);
@@ -202,7 +197,9 @@ final class AlchemyItems implements Listener {
         for (Item tier : List.of(Item.ZWEI, Item.DREI, Item.VIER, Item.SPHERE, Item.OMEGA,
                 Item.MAGNUM_EIN, Item.MAGNUM_ZWEI, Item.MAGNUM_DREI, Item.MAGNUM_VIER, Item.MAGNUM_SPHERE, Item.MAGNUM_OMEGA,
                 Item.COLOSSAL_EIN, Item.COLOSSAL_ZWEI, Item.COLOSSAL_DREI, Item.COLOSSAL_VIER,
-                Item.COLOSSAL_SPHERE, Item.COLOSSAL_OMEGA)) {
+                Item.COLOSSAL_SPHERE, Item.COLOSSAL_OMEGA,
+                Item.GARGANTUAN_EIN, Item.GARGANTUAN_ZWEI, Item.GARGANTUAN_DREI, Item.GARGANTUAN_VIER,
+                Item.GARGANTUAN_SPHERE, Item.GARGANTUAN_OMEGA)) {
             shapeless(tier, 1, previous, 4);
             previous = tier;
         }
@@ -253,12 +250,6 @@ final class AlchemyItems implements Listener {
         return ingredient instanceof Item item ? item.create() : new ItemStack((Material) ingredient);
     }
 
-    @EventHandler(ignoreCancelled = true)
-    public void onFuel(FurnaceBurnEvent event) {
-        Item item = identify(event.getFuel());
-        if (item != null && item.burnTicks > 0) event.setBurnTime(item.burnTicks);
-    }
-
     @EventHandler
     public void onPrepare(PrepareItemCraftEvent event) {
         // A carrier material is not an interchangeable vanilla crafting ingredient.
@@ -269,14 +260,14 @@ final class AlchemyItems implements Listener {
         if (recipe instanceof ShapedRecipe shaped) collectExact(shaped.getChoiceMap().values(), exact);
         if (recipe instanceof ShapelessRecipe shapeless) collectExact(shapeless.getChoiceList(), exact);
         for (ItemStack input : event.getInventory().getMatrix()) {
-            if (identify(input) != null && exact.stream().noneMatch(input::isSimilar)) {
+            if ((identify(input) != null || ExpansionItems.find(input) != null || BlackMatter.isItem(input)) && exact.stream().noneMatch(input::isSimilar)) {
                 event.getInventory().setResult(null);
                 return;
             }
         }
     }
 
-    private static void collectExact(Iterable<RecipeChoice> choices, List<ItemStack> output) {
+    static void collectExact(Iterable<RecipeChoice> choices, List<ItemStack> output) {
         for (RecipeChoice choice : choices) {
             if (choice instanceof RecipeChoice.ExactChoice exact) output.addAll(exact.getChoices());
         }

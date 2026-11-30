@@ -14,7 +14,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
@@ -31,6 +31,7 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.math.BigInteger;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,7 +46,7 @@ public final class EnergyCondenser implements Listener {
     private static final NamespacedKey EMC_KEY = new NamespacedKey("bullshitadditions", "condenser_emc");
     static final NamespacedKey ITEM_KEY = new NamespacedKey("bullshitadditions", "energy_condenser_item");
 
-    static final long MAX_EMC = Long.MAX_VALUE;
+    private static final NamespacedKey EXACT_EMC = AlchemyItems.key("condenser_emc_exact");
     static final long EMC_VALUE = 42_011L;
 
     private static final int CONTROL_SIZE = 9;
@@ -91,16 +92,16 @@ public final class EnergyCondenser implements Listener {
         condenserLocations.removeAll(stale);
     }
 
-    private static final String GRAY_MATTER_TARGET = "gray_matter";
-
     private record Target(ItemStack item, String name, long emc) {}
 
     private Target resolveTarget(String key) {
         if (key == null || key.isEmpty() || key.equals("none")) return null;
-        if (GRAY_MATTER_TARGET.equals(key)) {
-            var grayMatter = TransmutationTable.getTransmutable(GRAY_MATTER_TARGET);
-            return grayMatter == null || grayMatter.emc() <= 0 ? null
-                    : new Target(GrayMatter.create(), "Gray Matter", grayMatter.emc());
+        String customKey = key.startsWith("custom/") ? key.substring("custom/".length()) : key;
+        var custom = TransmutationTable.getTransmutable(customKey);
+        if (custom != null) {
+            ItemStack item = custom.creator().get();
+            String name = item.getItemMeta().getDisplayName();
+            return new Target(item, name.isEmpty() ? formatMaterialName(item.getType()) : name, custom.emc());
         }
         Material material = Material.getMaterial(key);
         if (material == null || !material.isItem() || material.isAir()) return null;
@@ -108,48 +109,54 @@ public final class EnergyCondenser implements Listener {
         return emc == null || emc <= 0 ? null : new Target(new ItemStack(material), formatMaterialName(material), emc);
     }
 
+    private static BigInteger storedEmc(Barrel barrel) {
+        var data = barrel.getPersistentDataContainer();
+        String exact = data.get(EXACT_EMC, PersistentDataType.STRING);
+        if (exact != null) {
+            try {
+                return new BigInteger(exact).max(BigInteger.ZERO);
+            } catch (NumberFormatException ignored) {
+                // Older condensers still store EMC as a long.
+            }
+        }
+        return BigInteger.valueOf(Math.max(0L, data.getOrDefault(EMC_KEY, PersistentDataType.LONG, 0L)));
+    }
+
     private void processBarrel(Barrel barrel) {
         Inventory inv = barrel.getSnapshotInventory();
-
-        String targetName = barrel.getPersistentDataContainer()
-                .get(TARGET_KEY, PersistentDataType.STRING);
-        Target target = resolveTarget(targetName);
-        long stored = barrel.getPersistentDataContainer()
-                .getOrDefault(EMC_KEY, PersistentDataType.LONG, 0L);
-
+        Target target = resolveTarget(barrel.getPersistentDataContainer().get(TARGET_KEY, PersistentDataType.STRING));
+        BigInteger stored = storedEmc(barrel);
+        boolean changed = false;
         for (int i = 0; i < inv.getSize(); i++) {
             ItemStack item = inv.getItem(i);
-            if (item == null || item.isEmpty()) continue;
-            if (GrayMatter.isItem(item) || target != null && item.isSimilar(target.item())) continue;
-            if (AlchemyItems.identify(item) != null && AlchemyItems.value(item) <= 0) continue;
-            long value = AlchemyItems.value(item);
-            if (value > 0) {
-                stored = Math.min(MAX_EMC, stored + value * item.getAmount());
-                inv.setItem(i, null);
-            } else {
-                inv.setItem(i, null);
-            }
+            if (item == null || item.isEmpty() || target != null && item.isSimilar(target.item())) continue;
+            BigInteger value = TransmutationTable.burnValue(item);
+            if (value.signum() <= 0) continue;
+            stored = stored.add(value);
+            inv.clear(i);
+            changed = true;
         }
 
         if (target != null) {
-            while (stored >= target.emc()) {
+            BigInteger price = BigInteger.valueOf(target.emc());
+            while (stored.compareTo(price) >= 0) {
                 int slot = findSpaceFor(inv, target.item());
                 if (slot < 0) break;
                 ItemStack existing = inv.getItem(slot);
-                if (existing == null || existing.isEmpty()) {
-                    inv.setItem(slot, target.item().clone());
-                } else {
-                    existing.setAmount(existing.getAmount() + 1);
-                }
-                stored -= target.emc();
+                int count = existing == null || existing.isEmpty() ? 0 : existing.getAmount();
+                int room = target.item().getMaxStackSize() - count;
+                int amount = stored.divide(price).min(BigInteger.valueOf(room)).intValueExact();
+                inv.setItem(slot, target.item().asQuantity(count + amount));
+                stored = stored.subtract(price.multiply(BigInteger.valueOf(amount)));
+                changed = true;
             }
         }
 
-        if (stored > MAX_EMC) stored = MAX_EMC;
-        barrel.getPersistentDataContainer().set(EMC_KEY, PersistentDataType.LONG, stored);
+        if (!changed) return;
+        barrel.getPersistentDataContainer().set(EXACT_EMC, PersistentDataType.STRING, stored.toString());
+        barrel.getPersistentDataContainer().remove(EMC_KEY);
         updateBarrelName(barrel, target);
-        barrel.update(true, false);
-
+        barrel.update(false, false);
         refreshOpenControls(barrel);
     }
 
@@ -183,8 +190,7 @@ public final class EnergyCondenser implements Listener {
 
         String targetName = barrel.getPersistentDataContainer()
                 .get(TARGET_KEY, PersistentDataType.STRING);
-        long stored = barrel.getPersistentDataContainer()
-                .getOrDefault(EMC_KEY, PersistentDataType.LONG, 0L);
+        BigInteger stored = storedEmc(barrel);
 
         for (var entry : openControls.entrySet()) {
             if (!entry.getValue().equals(loc)) continue;
@@ -196,15 +202,15 @@ public final class EnergyCondenser implements Listener {
         }
     }
 
-    private void fillControlPanel(Inventory inv, long stored, String targetName) {
+    private void fillControlPanel(Inventory inv, BigInteger stored, String targetName) {
         Target target = resolveTarget(targetName);
         long targetEmc = target == null ? 0 : target.emc();
         inv.setItem(C_TARGET, target == null ? null : target.item());
 
         int filled = 0;
         int partial = -1;
-        if (targetEmc > 0 && stored > 0) {
-            double frac = (double) stored / targetEmc;
+        if (targetEmc > 0 && stored.signum() > 0) {
+            double frac = stored.doubleValue() / targetEmc;
             filled = (int) (frac * C_PROGRESS.length);
             if (filled >= C_PROGRESS.length) {
                 filled = C_PROGRESS.length;
@@ -223,7 +229,7 @@ public final class EnergyCondenser implements Listener {
             } else if (i == partial) {
                 mat = Material.YELLOW_STAINED_GLASS_PANE;
                 pctText = ChatColor.YELLOW + String.format("%.1f%%",
-                        Math.min(100.0, (double) stored / targetEmc * 100.0));
+                        Math.min(100.0, stored.doubleValue() / targetEmc * 100.0));
             } else {
                 mat = Material.GRAY_STAINED_GLASS_PANE;
                 pctText = ChatColor.GRAY + "Empty";
@@ -305,21 +311,19 @@ public final class EnergyCondenser implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onBlockBreak(BlockBreakEvent event) {
-        Block block = event.getBlock();
-        if (!isCondenserBlock(block)) return;
-        condenserLocations.remove(block.getLocation());
-        openControls.values().removeIf(block.getLocation()::equals);
-
-        Barrel barrel = (Barrel) block.getState();
-        barrel.getPersistentDataContainer().remove(BLOCK_KEY);
-        barrel.getPersistentDataContainer().remove(EMC_KEY);
-        barrel.getPersistentDataContainer().remove(TARGET_KEY);
-        barrel.update(true, false);
-
-        event.setDropItems(false);
-        block.getWorld().dropItemNaturally(block.getLocation(), createItem());
+    @EventHandler(ignoreCancelled = true)
+    public void onBlockDrop(BlockDropItemEvent event) {
+        if (!(event.getBlockState() instanceof Barrel barrel)
+                || !barrel.getPersistentDataContainer().has(BLOCK_KEY, PersistentDataType.BOOLEAN)) return;
+        Location location = event.getBlock().getLocation();
+        condenserLocations.remove(location);
+        openControls.values().removeIf(location::equals);
+        for (var drop : event.getItems()) {
+            if (drop.getItemStack().getType() == Material.BARREL) {
+                drop.setItemStack(createItem());
+                break;
+            }
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -339,8 +343,7 @@ public final class EnergyCondenser implements Listener {
         } else {
             if (!(block.getState() instanceof Barrel barrel)) return;
             player.openInventory(barrel.getInventory());
-            long stored = barrel.getPersistentDataContainer()
-                    .getOrDefault(EMC_KEY, PersistentDataType.LONG, 0L);
+            BigInteger stored = storedEmc(barrel);
             player.sendActionBar(ChatColor.GOLD + "EMC: " + ChatColor.WHITE + EMCEngine.formatEmc(stored));
         }
     }
@@ -350,8 +353,7 @@ public final class EnergyCondenser implements Listener {
 
         String targetName = barrel.getPersistentDataContainer()
                 .get(TARGET_KEY, PersistentDataType.STRING);
-        long stored = barrel.getPersistentDataContainer()
-                .getOrDefault(EMC_KEY, PersistentDataType.LONG, 0L);
+        BigInteger stored = storedEmc(barrel);
 
         openControls.put(player.getUniqueId(), block.getLocation());
 
@@ -384,7 +386,12 @@ public final class EnergyCondenser implements Listener {
         if (!(event.getWhoClicked() instanceof Player player)) return;
 
         int slot = event.getRawSlot();
-        if (slot >= CONTROL_SIZE) return;
+        if (slot >= CONTROL_SIZE) {
+            if (event.isShiftClick() || event.getAction() == org.bukkit.event.inventory.InventoryAction.COLLECT_TO_CURSOR) {
+                event.setCancelled(true);
+            }
+            return;
+        }
 
         event.setCancelled(true);
 
@@ -401,23 +408,19 @@ public final class EnergyCondenser implements Listener {
     private void handleControlTarget(Player player, Block block, InventoryClickEvent event) {
         ItemStack cursor = event.getCursor();
         if (cursor == null || cursor.isEmpty()) return;
-        boolean grayMatter = GrayMatter.isItem(cursor);
-        if (!grayMatter && hasCustomMeta(cursor)) {
-            player.sendActionBar(ChatColor.RED + "Custom items cannot be targets!");
+        var custom = TransmutationTable.matchTransmutable(cursor);
+        if (AlchemyItems.value(cursor) <= 0) {
+            player.sendActionBar(ChatColor.RED + "This item has no EMC value!");
             return;
         }
-        String targetKey = grayMatter ? GRAY_MATTER_TARGET : cursor.getType().name();
+        String targetKey = custom == null ? cursor.getType().name() : "custom/" + custom.key();
         Target target = resolveTarget(targetKey);
         if (target == null) {
             player.sendActionBar(ChatColor.RED + "This item has no EMC value!");
             return;
         }
 
-        String prev = getTargetString(block);
         setTargetString(block, targetKey);
-        if (!targetKey.equals(prev)) {
-            setEmc(block, 0L);
-        }
 
         player.sendActionBar(ChatColor.GREEN + "Target: " + target.name()
                 + " (" + EMCEngine.formatEmc(target.emc()) + " EMC)");
@@ -428,45 +431,26 @@ public final class EnergyCondenser implements Listener {
             if (!isCondenserBlock(block)) return;
             if (!(block.getState() instanceof Barrel barrel)) return;
             String tn = barrel.getPersistentDataContainer().get(TARGET_KEY, PersistentDataType.STRING);
-            long emc = barrel.getPersistentDataContainer().getOrDefault(EMC_KEY, PersistentDataType.LONG, 0L);
+            BigInteger emc = storedEmc(barrel);
             fillControlPanel(event.getView().getTopInventory(), emc, tn);
         });
     }
 
     @EventHandler
     public void onInventoryMoveItem(InventoryMoveItemEvent event) {
-        if (event.getDestination().getHolder() instanceof Barrel barrel
+        if (event.getDestination().getHolder(false) instanceof Barrel barrel
                 && barrel.getPersistentDataContainer().has(BLOCK_KEY, PersistentDataType.BOOLEAN)) {
             ItemStack item = event.getItem();
-            if (item != null && !item.isEmpty() && AlchemyItems.value(item) <= 0) {
+            if (item != null && !item.isEmpty() && TransmutationTable.burnValue(item).signum() <= 0) {
                 event.setCancelled(true);
             }
         }
-    }
-
-    private String getTargetString(Block block) {
-        if (!(block.getState() instanceof Barrel barrel)) return "none";
-        String val = barrel.getPersistentDataContainer().get(TARGET_KEY, PersistentDataType.STRING);
-        return val == null || val.isEmpty() ? "none" : val;
     }
 
     private void setTargetString(Block block, String target) {
         if (!(block.getState() instanceof Barrel barrel)) return;
         barrel.getPersistentDataContainer().set(TARGET_KEY, PersistentDataType.STRING, target);
         barrel.update(true, false);
-    }
-
-    private void setEmc(Block block, long emc) {
-        if (!(block.getState() instanceof Barrel barrel)) return;
-        if (emc > MAX_EMC) emc = MAX_EMC;
-        barrel.getPersistentDataContainer().set(EMC_KEY, PersistentDataType.LONG, emc);
-        barrel.update(true, false);
-    }
-
-    private boolean hasCustomMeta(ItemStack item) {
-        if (item == null || !item.hasItemMeta()) return false;
-        ItemMeta meta = item.getItemMeta();
-        return meta.hasDisplayName() || meta.hasLore() || !meta.getPersistentDataContainer().isEmpty();
     }
 
     private String formatMaterialName(Material mat) {

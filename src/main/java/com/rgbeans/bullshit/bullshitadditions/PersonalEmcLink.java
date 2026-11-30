@@ -97,9 +97,9 @@ final class PersonalEmcLink implements Listener {
             Inventory inventory = barrel.getInventory();
             for (int slot = 0; slot < inventory.getSize(); slot++) {
                 ItemStack item = inventory.getItem(slot);
-                long unit = value(item);
-                if (unit <= 0 || unit > Long.MAX_VALUE / item.getAmount()) continue;
-                data.get(owner).addEmc(unit * item.getAmount());
+                var earned = TransmutationTable.burnValue(item);
+                if (earned.signum() <= 0) continue;
+                data.get(owner).addEmc(earned);
                 inventory.clear(slot);
                 dirtyAccounts.add(owner);
             }

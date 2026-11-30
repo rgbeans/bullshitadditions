@@ -24,6 +24,90 @@
           "type": "minecraft:model",
           "model": "bullshitadditions:item/aeternalis_fuel"
         }
+      },
+      {
+        "when": "magenta_fuel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/magenta_fuel"
+        }
+      },
+      {
+        "when": "pink_fuel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/pink_fuel"
+        }
+      },
+      {
+        "when": "purple_fuel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/purple_fuel"
+        }
+      },
+      {
+        "when": "violet_fuel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/violet_fuel"
+        }
+      },
+      {
+        "when": "blue_fuel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/blue_fuel"
+        }
+      },
+      {
+        "when": "cyan_fuel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/cyan_fuel"
+        }
+      },
+      {
+        "when": "green_fuel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/green_fuel"
+        }
+      },
+      {
+        "when": "lime_fuel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/lime_fuel"
+        }
+      },
+      {
+        "when": "yellow_fuel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/yellow_fuel"
+        }
+      },
+      {
+        "when": "orange_fuel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/orange_fuel"
+        }
+      },
+      {
+        "when": "white_fuel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/white_fuel"
+        }
+      },
+      {
+        "when": "infinite_fuel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/infinite_fuel"
+        }
       }
     ],
     "fallback": {
