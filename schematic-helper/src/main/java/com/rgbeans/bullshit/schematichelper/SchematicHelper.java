@@ -3,6 +3,7 @@ package com.rgbeans.bullshit.schematichelper;
 import fi.dy.masa.litematica.util.RayTraceUtils;
 import fi.dy.masa.litematica.world.SchematicWorldHandler;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.core.BlockPos;
@@ -24,6 +25,9 @@ public final class SchematicHelper implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        ClientLifecycleEvents.CLIENT_STARTED.register(HelperUpdater::start);
+        PayloadTypeRegistry.clientboundPlay().register(HelperUpdates.TYPE, StreamCodec.unit(new HelperUpdates()));
+        ClientPlayNetworking.registerGlobalReceiver(HelperUpdates.TYPE, (payload, context) -> {});
         PayloadTypeRegistry.clientboundPlay().register(ExpansionVisuals.TYPE, StreamCodec.unit(new ExpansionVisuals()));
         ClientPlayNetworking.registerGlobalReceiver(ExpansionVisuals.TYPE, (payload, context) -> {});
         PayloadTypeRegistry.clientboundPlay().register(Query.TYPE, Query.CODEC);
@@ -43,6 +47,15 @@ public final class SchematicHelper implements ClientModInitializer {
 
             context.responseSender().sendPacket(new Target(query.id(), pos, describe(state)));
         });
+    }
+
+    private record HelperUpdates() implements CustomPacketPayload {
+        private static final Type<HelperUpdates> TYPE = new Type<>(Identifier.fromNamespaceAndPath(NAMESPACE, "helper_updates"));
+
+        @Override
+        public Type<HelperUpdates> type() {
+            return TYPE;
+        }
     }
 
     // Registering the channel lets Paper show project models only to clients that include them.
