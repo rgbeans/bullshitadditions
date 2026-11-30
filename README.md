@@ -117,7 +117,16 @@ Craft the Philosopher’s Stone with a diamond surrounded by alternating redston
 
 Black Matter is the new name for Gray Matter. Existing items, learned entries, and condenser targets still work. Red Matter and the colored matter tiers use the previous matter and fuel. Matter recipes and fuel block packing do not use the Philosopher’s Stone. Matter blocks compact four items and fuel blocks compact nine. Both can be unpacked in a crafting grid. Infinite Fuel links to your EMC balance when right-clicked in the air and spends 128 EMC per 1,600 furnace ticks. Long-burning fuels refill the furnace timer in chunks so their full duration fits within Paper’s per-burn limit.
 
-Each Black or Red Matter armor piece uses the matching netherite armor piece and four matter. The leather-based sets have custom protection and durability, support smithing trims, and reject enchantments from the enchanting table and anvil.
+Each Black or Red Matter armor piece uses the matching netherite armor piece and four matter. Both sets are unbreakable and survive being dropped in fire or lava. They have custom protection, support smithing trims, and reject enchantments from the enchanting table and anvil. Each piece grants its own benefit while equipped.
+
+| Piece | Black Matter | Red Matter |
+| --- | --- | --- |
+| Helmet | Underwater breathing | Underwater breathing and night vision |
+| Chestplate | Immunity to fire and magma blocks | Immunity to fire, magma blocks, and lava |
+| Leggings | +10% movement speed | +20% movement speed |
+| Boots | Fall damage immunity | Fall damage immunity and a higher jump |
+
+Existing armor upgrades in place when you log in with it or equip it. Dyes, trims, and custom names carry over.
 
 Gargantuan Stars extend the progression above Colossal. Four empty Colossal Omega Stars craft a Gargantuan Ein. The progression continues through Gargantuan Omega, which holds 3,518,437,208,883,200,000 EMC. Charge them with the same slot in the Transmutation Table.
 
