@@ -117,7 +117,18 @@ Craft the Philosopher’s Stone with a diamond surrounded by alternating redston
 
 Black Matter is the new name for Gray Matter. Existing items, learned entries, and condenser targets still work. Red Matter and the colored matter tiers use the previous matter and fuel. Matter recipes and fuel block packing do not use the Philosopher’s Stone. Matter blocks compact four items and fuel blocks compact nine. Both can be unpacked in a crafting grid. Infinite Fuel links to your EMC balance when right-clicked in the air and spends 128 EMC per 1,600 furnace ticks. Long-burning fuels refill the furnace timer in chunks so their full duration fits within Paper’s per-burn limit.
 
-Each Black or Red Matter armor piece uses the matching netherite armor piece and four matter. The leather-based sets have custom protection and durability, support smithing trims, and reject enchantments from the enchanting table and anvil.
+Craft each Black, Red, or Green Matter armor piece with the matching netherite piece and four matter of its tier. All three sets are unbreakable, survive being dropped in fire or lava, and support smithing trims. They reject enchantments from the enchanting table and anvil.
+
+Green Matter armor grants a perk for each equipped piece.
+
+| Green Matter piece | Perk |
+| --- | --- |
+| Helmet | Underwater breathing, night vision, and one heart restored per second |
+| Chestplate | Fire, magma block, and lava immunity, plus one hunger icon restored per second |
+| Leggings | Sneak to repel nearby hostile mobs and dive faster while falling |
+| Boots | Fall damage immunity, higher jumps, and slower falls |
+
+Existing Black and Red Matter armor upgrades in place when you log in with it or equip it. Dyes, trims, and custom names carry over.
 
 Gargantuan Stars extend the progression above Colossal. Four empty Colossal Omega Stars craft a Gargantuan Ein. The progression continues through Gargantuan Omega, which holds 3,518,437,208,883,200,000 EMC. Charge them with the same slot in the Transmutation Table.
 
