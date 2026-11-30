@@ -61,6 +61,9 @@ public final class Bullshitadditions extends JavaPlugin {
         alchemyStorage = new AlchemyStorage(playerDataManager);
         getServer().getPluginManager().registerEvents(alchemyStorage, this);
         getServer().getPluginManager().registerEvents(new AlchemyItems(), this);
+        PersonalEmcLink emcLink = new PersonalEmcLink(this, playerDataManager);
+        getServer().getPluginManager().registerEvents(emcLink, this);
+        emcLink.start();
         recipeGui = new RecipeGui(this);
         energyCondenser = new EnergyCondenser(this);
         BlockMachines blockMachines = new BlockMachines(this);
@@ -401,37 +404,21 @@ public final class Bullshitadditions extends JavaPlugin {
 
     private void registerRecipes() {
         AlchemyItems.registerRecipes();
-        ItemStack tablet = TransmutationTablet.createItem();
-        ItemStack shell = new ItemStack(Material.SHULKER_SHELL);
-        ItemStack rod = new ItemStack(Material.BREEZE_ROD);
-        ItemStack endRod = new ItemStack(Material.END_ROD);
-        ItemStack conduit = new ItemStack(Material.CONDUIT);
+        AlchemyItems.shaped(TransmutationTablet.KEY, "Transmutation Tablet", TransmutationTablet.createItem(),
+                new String[]{"SES", "RMR", "SCS"}, Map.of(
+                        'S', Material.SHULKER_SHELL, 'E', Material.END_ROD, 'R', Material.BREEZE_ROD,
+                        'M', AlchemyItems.Item.MAGNUM_OMEGA, 'C', Material.CONDUIT));
+
+        AlchemyItems.shaped(SchematicWand.KEY, "Schematic Wand", SchematicWand.createItem(),
+                new String[]{"  K", " R ", "R  "}, Map.of('K', AlchemyItems.Item.OMEGA, 'R', Material.BREEZE_ROD));
+
         ItemStack grayMatter = GrayMatter.create();
         ItemStack legacyGrayMatter = grayMatter.clone();
         legacyGrayMatter.editMeta(meta -> meta.setCustomModelDataComponent(null));
-        var grayMatterChoice = new RecipeChoice.ExactChoice(grayMatter, legacyGrayMatter);
-
-        ShapedRecipe tabletRecipe = new ShapedRecipe(TransmutationTablet.KEY, tablet);
-        tabletRecipe.shape("SES", "RGR", "SCS");
-        tabletRecipe.setIngredient('S', Material.SHULKER_SHELL);
-        tabletRecipe.setIngredient('E', Material.END_ROD);
-        tabletRecipe.setIngredient('R', Material.BREEZE_ROD);
-        tabletRecipe.setIngredient('G', grayMatterChoice);
-        tabletRecipe.setIngredient('C', Material.CONDUIT);
-        getServer().addRecipe(tabletRecipe);
-        RecipeRegistry.register(new RecipeInfo("Transmutation Tablet", tablet, new ItemStack[]{
-                shell, endRod, shell, rod, grayMatter, rod, shell, conduit, shell
-        }));
-
-        ItemStack wand = SchematicWand.createItem();
-        ShapedRecipe wandRecipe = new ShapedRecipe(SchematicWand.KEY, wand);
-        wandRecipe.shape("  G", " R ", "R  ");
-        wandRecipe.setIngredient('G', grayMatterChoice);
-        wandRecipe.setIngredient('R', Material.BREEZE_ROD);
-        getServer().addRecipe(wandRecipe);
-        RecipeRegistry.register(new RecipeInfo("Schematic Wand", wand, new ItemStack[]{
-                null, null, grayMatter, null, rod, null, rod, null, null
-        }));
+        AlchemyItems.shaped(AlchemyItems.Item.LINK.key, AlchemyItems.Item.LINK.title, AlchemyItems.Item.LINK.create(),
+                new String[]{"GDG", "DCD", "GDG"}, Map.of(
+                        'G', new RecipeChoice.ExactChoice(grayMatter, legacyGrayMatter), 'D', Material.DIAMOND,
+                        'C', EnergyCondenser.recipeChoice()));
 
         ItemStack elevatorItem = Elevator.createItem();
         ShapedRecipe elevatorRecipe = new ShapedRecipe(Elevator.KEY, elevatorItem);

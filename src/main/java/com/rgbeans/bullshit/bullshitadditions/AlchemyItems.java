@@ -40,16 +40,31 @@ final class AlchemyItems implements Listener {
         VIER("klein_star_vier", "Klein Star Vier", Material.AMETHYST_SHARD, 0, 3_200_000),
         SPHERE("klein_star_sphere", "Klein Star Sphere", Material.AMETHYST_SHARD, 0, 12_800_000),
         OMEGA("klein_star_omega", "Klein Star Omega", Material.AMETHYST_SHARD, 0, 51_200_000),
+        MAGNUM_EIN("magnum_star_ein", "Magnum Star Ein", Material.AMETHYST_SHARD, 0, 204_800_000L),
+        MAGNUM_ZWEI("magnum_star_zwei", "Magnum Star Zwei", Material.AMETHYST_SHARD, 0, 819_200_000L),
+        MAGNUM_DREI("magnum_star_drei", "Magnum Star Drei", Material.AMETHYST_SHARD, 0, 3_276_800_000L),
+        MAGNUM_VIER("magnum_star_vier", "Magnum Star Vier", Material.AMETHYST_SHARD, 0, 13_107_200_000L),
+        MAGNUM_SPHERE("magnum_star_sphere", "Magnum Star Sphere", Material.AMETHYST_SHARD, 0, 52_428_800_000L),
+        MAGNUM_OMEGA("magnum_star_omega", "Magnum Star Omega", Material.AMETHYST_SHARD, 0, 209_715_200_000L),
+        COLOSSAL_EIN("colossal_star_ein", "Colossal Star Ein", Material.AMETHYST_SHARD, 0, 838_860_800_000L),
+        COLOSSAL_ZWEI("colossal_star_zwei", "Colossal Star Zwei", Material.AMETHYST_SHARD, 0, 3_355_443_200_000L),
+        COLOSSAL_DREI("colossal_star_drei", "Colossal Star Drei", Material.AMETHYST_SHARD, 0, 13_421_772_800_000L),
+        COLOSSAL_VIER("colossal_star_vier", "Colossal Star Vier", Material.AMETHYST_SHARD, 0, 53_687_091_200_000L),
+        COLOSSAL_SPHERE("colossal_star_sphere", "Colossal Star Sphere", Material.AMETHYST_SHARD, 0, 214_748_364_800_000L),
+        COLOSSAL_OMEGA("colossal_star_omega", "Colossal Star Omega", Material.AMETHYST_SHARD, 0, 858_993_459_200_000L),
+        LINK("personal_emc_link", "Personal EMC Link", Material.BARREL, 0, 0),
         CHEST("alchemical_chest", "Alchemical Chest", Material.BARREL, 0, 0),
         POUCH("alchemical_pouch", "Alchemical Pouch", Material.RABBIT_HIDE, 0, 0);
+
+        private static final Item[] ALL = values();
 
         final NamespacedKey key;
         final String title;
         final Material material;
         final int burnTicks;
-        final int capacity;
+        final long capacity;
 
-        Item(String id, String title, Material material, int burnTicks, int capacity) {
+        Item(String id, String title, Material material, int burnTicks, long capacity) {
             this.key = key(id);
             this.title = title;
             this.material = material;
@@ -64,6 +79,10 @@ final class AlchemyItems implements Listener {
                 meta.getPersistentDataContainer().set(key, PersistentDataType.BOOLEAN, true);
                 skin(meta, key.getKey());
                 if (capacity > 0 || this == CHEST || this == POUCH) meta.setMaxStackSize(1);
+                if (this == LINK) {
+                    meta.setEnchantmentGlintOverride(true);
+                    meta.lore(List.of(Component.text("Imports items into the placer’s EMC balance", NamedTextColor.GRAY)));
+                }
                 if (burnTicks > 0) meta.lore(List.of(Component.text("Smelts " + burnTicks / 200 + " items", NamedTextColor.GRAY)));
                 if (repair(this) > 0) meta.lore(List.of(Component.text("Right-click to repair the item in your offhand", NamedTextColor.GRAY)));
             });
@@ -77,6 +96,7 @@ final class AlchemyItems implements Listener {
         }
     }
 
+
     static NamespacedKey key(String id) {
         return new NamespacedKey("bullshitadditions", id);
     }
@@ -89,21 +109,31 @@ final class AlchemyItems implements Listener {
 
     static Item identify(ItemStack stack) {
         if (stack == null || !stack.hasItemMeta()) return null;
-        for (Item item : Item.values()) if (item.matches(stack)) return item;
+        for (Item item : Item.ALL) if (item.matches(stack)) return item;
         return null;
     }
 
-    static int charge(ItemStack star, Item tier) {
-        return Math.clamp(star.getPersistentDataContainer().getOrDefault(CHARGE, PersistentDataType.INTEGER, 0),
-                0, tier.capacity);
+    static long charge(ItemStack star, Item tier) {
+        var data = star.getPersistentDataContainer();
+        long stored = data.has(CHARGE, PersistentDataType.LONG)
+                ? data.getOrDefault(CHARGE, PersistentDataType.LONG, 0L)
+                : data.getOrDefault(CHARGE, PersistentDataType.INTEGER, 0);
+        return Math.clamp(stored, 0, tier.capacity);
     }
 
-    static void setCharge(ItemStack star, Item tier, int value) {
+    static void setCharge(ItemStack star, Item tier, long value) {
         star.editMeta(meta -> {
-            meta.getPersistentDataContainer().set(CHARGE, PersistentDataType.INTEGER, value);
+            var data = meta.getPersistentDataContainer();
+            // Keep existing Klein Star metadata compatible with exact crafting recipes.
+            boolean fitsInt = tier.capacity <= Integer.MAX_VALUE;
+            if (fitsInt) data.set(CHARGE, PersistentDataType.INTEGER, (int) value);
+            else data.set(CHARGE, PersistentDataType.LONG, value);
             if (meta instanceof Damageable damage) {
-                damage.setMaxDamage(tier.capacity);
-                damage.setDamage(Math.min(tier.capacity - 1, tier.capacity - value));
+                int maximum = fitsInt ? (int) tier.capacity : 1_000_000;
+                int remainingDamage = fitsInt ? (int) (tier.capacity - value)
+                        : (int) Math.ceil((tier.capacity - value) / (double) tier.capacity * maximum);
+                damage.setMaxDamage(maximum);
+                damage.setDamage(Math.min(maximum - 1, remainingDamage));
             }
             meta.lore(List.of(Component.text("EMC: " + EMCEngine.formatEmc(value) + " / "
                     + EMCEngine.formatEmc(tier.capacity), NamedTextColor.GRAY)));
@@ -111,17 +141,17 @@ final class AlchemyItems implements Listener {
     }
 
     static boolean spendStar(Player player, long cost, boolean debit) {
-        if (cost <= 0 || cost > Item.OMEGA.capacity) return false;
+        if (cost <= 0 || cost > Item.COLOSSAL_OMEGA.capacity) return false;
         var inventory = player.getInventory();
         ItemStack[] slots = inventory.getStorageContents();
         for (int i = 0; i <= slots.length; i++) {
             ItemStack stack = i == slots.length ? inventory.getItemInOffHand() : slots[i];
             Item tier = identify(stack);
             if (tier == null || tier.capacity == 0 || stack.getAmount() != 1) continue;
-            int available = charge(stack, tier);
+            long available = charge(stack, tier);
             if (available < cost) continue;
             if (debit) {
-                setCharge(stack, tier, available - (int) cost);
+                setCharge(stack, tier, available - cost);
                 if (i == slots.length) inventory.setItemInOffHand(stack);
                 else inventory.setItem(i, stack);
             }
@@ -168,7 +198,10 @@ final class AlchemyItems implements Listener {
         shaped(Item.EIN.key, Item.EIN.title, Item.EIN.create(), new String[]{"MMM", "MDM", "MMM"},
                 Map.of('M', Item.MOBIUS, 'D', Material.DIAMOND));
         Item previous = Item.EIN;
-        for (Item tier : List.of(Item.ZWEI, Item.DREI, Item.VIER, Item.SPHERE, Item.OMEGA)) {
+        for (Item tier : List.of(Item.ZWEI, Item.DREI, Item.VIER, Item.SPHERE, Item.OMEGA,
+                Item.MAGNUM_EIN, Item.MAGNUM_ZWEI, Item.MAGNUM_DREI, Item.MAGNUM_VIER, Item.MAGNUM_SPHERE, Item.MAGNUM_OMEGA,
+                Item.COLOSSAL_EIN, Item.COLOSSAL_ZWEI, Item.COLOSSAL_DREI, Item.COLOSSAL_VIER,
+                Item.COLOSSAL_SPHERE, Item.COLOSSAL_OMEGA)) {
             shapeless(tier, 1, previous, 4);
             previous = tier;
         }
@@ -209,11 +242,13 @@ final class AlchemyItems implements Listener {
     }
 
     private static RecipeChoice choice(Object ingredient) {
-        return ingredient instanceof Item item ? new RecipeChoice.ExactChoice(item.create())
-                : new RecipeChoice.MaterialChoice((Material) ingredient);
+        if (ingredient instanceof RecipeChoice exact) return exact;
+        if (ingredient instanceof Item item) return new RecipeChoice.ExactChoice(item.create());
+        return new RecipeChoice.MaterialChoice((Material) ingredient);
     }
 
     private static ItemStack icon(Object ingredient) {
+        if (ingredient instanceof RecipeChoice.ExactChoice exact) return exact.getChoices().getFirst();
         return ingredient instanceof Item item ? item.create() : new ItemStack((Material) ingredient);
     }
 

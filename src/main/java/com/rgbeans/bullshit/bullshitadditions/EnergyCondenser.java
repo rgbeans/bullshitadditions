@@ -272,6 +272,13 @@ public final class EnergyCondenser implements Listener {
         return item;
     }
 
+    static org.bukkit.inventory.RecipeChoice.ExactChoice recipeChoice() {
+        ItemStack current = createItem();
+        ItemStack legacy = current.clone();
+        legacy.editMeta(meta -> meta.setCustomModelDataComponent(null));
+        return new org.bukkit.inventory.RecipeChoice.ExactChoice(current, legacy);
+    }
+
     public static boolean isItem(ItemStack item) {
         if (item == null || item.getType() != Material.BARREL || !item.hasItemMeta()) return false;
         return item.getItemMeta().getPersistentDataContainer().has(ITEM_KEY, PersistentDataType.BOOLEAN);

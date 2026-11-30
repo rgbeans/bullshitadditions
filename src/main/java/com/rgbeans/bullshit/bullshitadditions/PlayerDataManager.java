@@ -8,6 +8,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.logging.Level;
 
@@ -32,6 +33,7 @@ public final class PlayerDataManager {
         file.getParentFile().mkdirs();
         FileConfiguration config = new YamlConfiguration();
         config.set("emc", data.emc());
+        config.set("emcExact", data.serializedEmc());
         if (data.pouch() != null) {
             config.set("alchemicalPouch", Base64.getEncoder().encodeToString(ItemStack.serializeItemsAsBytes(data.pouch())));
         }
@@ -68,12 +70,13 @@ public final class PlayerDataManager {
         if (!file.exists()) return new PlayerData(0);
 
         FileConfiguration config = YamlConfiguration.loadConfiguration(file);
-        double emc = config.getDouble("emc", 0);
-        if (Double.isNaN(emc) || Double.isInfinite(emc)) {
-            plugin.getLogger().warning("Corrupted EMC (" + emc + ") for " + uuid + " — resetting to 0.");
-            emc = 0;
+        PlayerData data;
+        try {
+            data = new PlayerData(new BigDecimal(config.getString("emcExact", config.getString("emc", "0"))));
+        } catch (NumberFormatException e) {
+            plugin.getLogger().warning("Corrupted EMC balance for " + uuid + " — resetting to 0.");
+            data = new PlayerData(0);
         }
-        PlayerData data = new PlayerData(emc);
         String pouch = config.getString("alchemicalPouch");
         if (pouch != null) {
             try {

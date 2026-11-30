@@ -45,7 +45,7 @@ public final class TransmutationTable implements Listener {
         return TRANSMUTABLE.get(key);
     }
 
-    private static TransmutableItem matchTransmutable(ItemStack item) {
+    static TransmutableItem matchTransmutable(ItemStack item) {
         if (item == null || !item.hasItemMeta()) return null;
         for (TransmutableItem ti : TRANSMUTABLE.values()) {
             if (ti.matches(item)) return ti;
@@ -150,7 +150,7 @@ public final class TransmutationTable implements Listener {
         ItemStack charger = new ItemStack(Material.AMETHYST_SHARD);
         charger.editMeta(meta -> {
             meta.setDisplayName("§dKlein Star Charger");
-            meta.setLore(List.of("§7Hold a Klein Star on your cursor",
+            meta.setLore(List.of("§7Hold an EMC star on your cursor",
                     "§7Left-click: Charge from your EMC", "§7Right-click: Return stored EMC"));
             AlchemyItems.skin(meta, "star_charger");
         });
@@ -177,9 +177,9 @@ public final class TransmutationTable implements Listener {
         AlchemyItems.Item tier = AlchemyItems.identify(star);
         if (tier == null || tier.capacity == 0 || star.getAmount() != 1) return;
         PlayerData balance = dataManager.get(player.getUniqueId());
-        int stored = AlchemyItems.charge(star, tier);
+        long stored = AlchemyItems.charge(star, tier);
         if (event.getClick() == org.bukkit.event.inventory.ClickType.LEFT) {
-            int amount = (int) Math.min(tier.capacity - stored, Math.floor(balance.emc()));
+            long amount = balance.wholeEmcUpTo(tier.capacity - stored);
             if (amount <= 0 || !balance.spendEmc(amount)) return;
             stored += amount;
         } else if (event.getClick() == org.bukkit.event.inventory.ClickType.RIGHT) {
@@ -191,7 +191,7 @@ public final class TransmutationTable implements Listener {
         AlchemyItems.setCharge(star, tier, stored);
         event.setCursor(star);
         updateBalance(event.getInventory(), balance);
-        player.sendActionBar(ChatColor.LIGHT_PURPLE + "Klein Star: " + EMCEngine.formatEmc(stored)
+        player.sendActionBar(ChatColor.LIGHT_PURPLE + tier.title + ": " + EMCEngine.formatEmc(stored)
                 + " / " + EMCEngine.formatEmc(tier.capacity) + " EMC");
     }
 
@@ -372,7 +372,7 @@ public final class TransmutationTable implements Listener {
 
         if (event.isShiftClick()) {
             int maxStack = mat.getMaxStackSize();
-            long affordable = (long) (data.emc() / emcValue);
+            long affordable = data.wholeEmcUpTo(Long.MAX_VALUE) / emcValue;
             amount = (int) Math.min(maxStack, Math.min(affordable, Integer.MAX_VALUE));
             if (amount == 0) {
                 player.sendActionBar(ChatColor.RED + "Not enough EMC!");
@@ -405,7 +405,7 @@ public final class TransmutationTable implements Listener {
 
         if (shiftClick) {
             int maxStack = custom.material().getMaxStackSize();
-            long affordable = (long) (data.emc() / emcValue);
+            long affordable = data.wholeEmcUpTo(Long.MAX_VALUE) / emcValue;
             amount = (int) Math.min(maxStack, Math.min(affordable, Integer.MAX_VALUE));
             if (amount == 0) {
                 player.sendActionBar(ChatColor.RED + "Not enough EMC!");

@@ -87,7 +87,7 @@ Right-click the enchanted popped chorus fruit to open your transmutation table f
 | Left | Center | Right |
 | --- | --- | --- |
 | Shulker Shell | End Rod | Shulker Shell |
-| Breeze Rod | Gray Matter | Breeze Rod |
+| Breeze Rod | Magnum Star Omega | Breeze Rod |
 | Shulker Shell | Conduit | Shulker Shell |
 
 ## Alchemy
@@ -103,7 +103,7 @@ All recipes are available in `/recipes`. Open the Transmutation Table or Tablet,
 | Sphere | 12,800,000 |
 | Omega | 51,200,000 |
 
-Craft Ein from eight Mobius Fuel around a diamond. Four empty stars of the same tier upgrade to one star of the next tier.
+Craft Klein Star Ein from eight Mobius Fuel around a diamond. Four empty stars of the same tier upgrade to one star of the next tier. After Klein Star Omega, the progression continues through Magnum Ein–Omega (204,800,000–209,715,200,000 EMC) and then Colossal Ein–Omega (838,860,800,000–858,993,459,200,000 EMC). The same charger works with all three families. Discharge a star before using it in any recipe.
 
 Four coal make Alchemical Coal, four Alchemical Coal make Mobius Fuel, and four Mobius Fuel make Aeternalis Fuel. They smelt 32, 128, and 512 items per fuel, respectively.
 
@@ -111,12 +111,17 @@ Each Covalence Dust recipe yields 40 dust. Hold dust in your main hand and right
 
 The shared Alchemical Chest and personal Alchemical Pouch each hold 54 stacks. Place and right-click the chest, or right-click the pouch in your main hand. All pouches open the same storage for the player holding them. The Energy Condenser recipe now uses an Alchemical Chest in its center.
 
+## Personal EMC Link
+
+Craft it with an Energy Condenser in the center, Gray Matter in the corners, and diamonds on the four edges. The link binds to the player who places it. Feed it items by hand or with a hopper to add their EMC to that player's transmutation balance, even while they are offline. Items it cannot convert remain in the input when deposited by hand. Breaking it drops an unbound link.
+
 ## Schematic Wand
 
-Craft it with Gray Matter in the top-right slot and Breeze Rods in the center and bottom-left. Carry a charged Klein Star. The wand spends the new block's EMC plus the replaced block's EMC, if any, from a single star with enough charge. Replaced blocks do not drop items. Matching blocks and rejected edits cost zero. Block entities, multi-block structures, and blocks without an EMC price are skipped.
+Craft it with an empty Klein Star Omega in the top-right slot and Breeze Rods in the center and bottom-left. Install the Fabric schematic helper alongside Fabric API, Litematica, and MaLiLib on Minecraft 26.1.2. Load and render a Litematica placement, aim at a schematic block, and right-click to copy its block state. The wand requires the helper to place or replace blocks.
 
-- **Vanilla client.** Put a sample block in your offhand. Right-click a face with the wand to place the sample block on that face, or sneak and right-click to replace the block you are looking at. The sample itself is not consumed.
-- **Fabric client with helper.** Install the helper alongside Fabric API, Litematica, and MaLiLib on Minecraft 26.1.2. Load and render a Litematica placement, aim at a schematic block, and right-click to copy its block state. The helper also adds item textures and removes filler panes from the transmutation menu.
+Carry a charged Klein, Magnum, or Colossal Star. The wand spends the new block's EMC plus the replaced block's EMC, if any, from a single star with enough charge. Replaced blocks do not drop items. Matching blocks and rejected edits cost zero. Block entities, multi-block structures, and blocks without an EMC price are skipped.
+
+The helper adds item textures and removes filler panes from the transmutation menu.
 
 Build the helper with `bash gradlew -p schematic-helper build` using JDK 25. Its JAR is in `schematic-helper/build/libs/`.
 

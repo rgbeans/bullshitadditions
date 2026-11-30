@@ -17,6 +17,13 @@
           "type": "minecraft:model",
           "model": "bullshitadditions:item/energy_condenser"
         }
+      },
+      {
+        "when": "personal_emc_link",
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/ender_eye"
+        }
       }
     ],
     "fallback": {

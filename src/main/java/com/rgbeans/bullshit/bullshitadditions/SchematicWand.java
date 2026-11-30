@@ -73,8 +73,8 @@ final class SchematicWand implements Listener {
         ItemStack item = new ItemStack(Material.BREEZE_ROD);
         item.editMeta(meta -> {
             meta.displayName(Component.text("Schematic Wand", NamedTextColor.AQUA));
-            meta.lore(List.of(Component.text("Powered by a charged Klein Star", NamedTextColor.GRAY),
-                    Component.text("Right-click with a block in your offhand, or use Litematica", NamedTextColor.GRAY)));
+            meta.lore(List.of(Component.text("Powered by a charged EMC star", NamedTextColor.GRAY),
+                    Component.text("Requires Litematica and the Fabric schematic helper", NamedTextColor.GRAY)));
             AlchemyItems.skin(meta, "schematic_wand");
             meta.setEnchantmentGlintOverride(true);
             meta.getPersistentDataContainer().set(KEY, PersistentDataType.BOOLEAN, true);
@@ -94,38 +94,20 @@ final class SchematicWand implements Listener {
         event.setCancelled(true);
         Player player = event.getPlayer();
         if (!canBuild(player)) return;
+        if (!hasHelper(player)) {
+            tell(player, "Install the Fabric schematic helper and Litematica to use this wand.");
+            return;
+        }
         long now = System.nanoTime();
         Request previous = requests.get(player.getUniqueId());
         if (previous != null && now - previous.issued() < MIN_INTERVAL_NS) return;
         Request request = new Request(++sequence, player.getWorld().getUID(), now, false);
         requests.put(player.getUniqueId(), request);
-        if (!hasHelper(player)) {
-            placeFromOffhand(player);
-            return;
-        }
         player.sendPluginMessage(plugin, QUERY, ByteBuffer.allocate(Integer.BYTES).putInt(request.id()).array());
     }
 
     static boolean hasHelper(Player player) {
         return player.getListeningPluginChannels().contains(QUERY);
-    }
-
-    private void placeFromOffhand(Player player) {
-        ItemStack sample = player.getInventory().getItemInOffHand();
-        if (!sample.getType().isBlock() || sample.getType().isAir() || sample.hasItemMeta()) {
-            tell(player, "Hold a vanilla block in your offhand to use as a sample.");
-            return;
-        }
-        var hit = player.rayTraceBlocks(REACH, FluidCollisionMode.NEVER);
-        if (hit == null || hit.getHitBlock() == null || hit.getHitBlockFace() == null) return;
-        Block target = hit.getHitBlock();
-        if (!player.isSneaking()) {
-            target = target.getRelative(hit.getHitBlockFace());
-            if (!target.isEmpty()) return;
-        }
-        if (!canEdit(player, target)) return;
-        place(player, target, BoundingBox.of(target, target), hit.getHitBlockFace().getOppositeFace(),
-                sample.getType().createBlockData());
     }
 
     @EventHandler
@@ -134,7 +116,7 @@ final class SchematicWand implements Listener {
     }
 
     private void onTarget(Player player, byte[] payload) {
-        if (payload.length <= HEADER_BYTES || payload.length > 512 || !canBuild(player)
+        if (payload.length <= HEADER_BYTES || payload.length > 512 || !canBuild(player) || !hasHelper(player)
                 || !isWand(player.getInventory().getItemInMainHand())) return;
 
         ByteBuffer packet = ByteBuffer.wrap(payload);
@@ -206,7 +188,7 @@ final class SchematicWand implements Listener {
         if (placementCost > Long.MAX_VALUE - removalCost) return;
         long cost = placementCost + removalCost;
         if (!AlchemyItems.spendStar(player, cost, false)) {
-            tell(player, "You need a Klein Star with at least " + cost + " EMC.");
+            tell(player, "You need an EMC star with at least " + cost + " EMC.");
             return;
         }
         if (replacing) {
