@@ -10,7 +10,6 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
-import org.bukkit.block.Barrel;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.Furnace;
@@ -18,16 +17,11 @@ import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.BlockDropItemEvent;
-import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.enchantment.EnchantItemEvent;
 import org.bukkit.event.enchantment.PrepareItemEnchantEvent;
-import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.inventory.FurnaceBurnEvent;
-import org.bukkit.event.inventory.InventoryMoveItemEvent;
-import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -56,8 +50,6 @@ final class ExpansionItems implements Listener {
     private static final int[] COLORS = {0xA3A3A3, 0x23212C, 0xB82432, 0xCF3293, 0xE894AB, 0x792AAF,
             0x9261DE, 0x396DDD, 0x22B6BE, 0x31884B, 0x82C333, 0xF4D743, 0xF69528, 0xEEEEEE, 0x74828F, 0xE6BEFF};
     private static final Map<NamespacedKey, Spec> ITEMS = new HashMap<>();
-    private static final NamespacedKey BLOCK_ITEM = AlchemyItems.key("expansion_block");
-    private static final NamespacedKey OWNER = AlchemyItems.key("flower_owner");
     private static final NamespacedKey FUEL_OWNER = AlchemyItems.key("infinite_fuel_owner");
     private static final NamespacedKey FUEL_RESERVE = AlchemyItems.key("fuel_ticks_remaining");
     private static final int BURN_CHUNK = Short.MAX_VALUE;
@@ -74,9 +66,9 @@ final class ExpansionItems implements Listener {
                 && item.getPersistentDataContainer().has(PHILOSOPHER_STONE.key, PersistentDataType.BOOLEAN);
     }
 
-    private enum Use { MATERIAL, BLOCK, FUEL, FUEL_BLOCK, COMPONENT, FLOWER, ARMOR, STONE, INFINITE_FUEL }
+    enum Use { MATERIAL, BLOCK, FUEL, FUEL_BLOCK, COMPONENT, FLOWER, SUN, ARMOR, STONE, INFINITE_FUEL }
 
-    private record Spec(NamespacedKey key, String name, Material material, Use use, int tier, long burnTicks) {
+    record Spec(NamespacedKey key, String name, Material material, Use use, int tier, long burnTicks) {
         ItemStack create() {
             ItemStack item = new ItemStack(material);
             item.editMeta(meta -> {
@@ -85,9 +77,12 @@ final class ExpansionItems implements Listener {
                 AlchemyItems.skin(meta, key.getKey());
                 if (use == Use.COMPONENT) {
                     meta.lore(java.util.List.of(Component.text("Crafting ingredient", NamedTextColor.GRAY)));
+                    if (key.getKey().endsWith("_compressed_collector")) meta.setEnchantmentGlintOverride(true);
                 } else if (use == Use.FLOWER) {
                     meta.lore(java.util.List.of(Component.text(EMCEngine.formatEmc(flowerRate(tier))
                             + " EMC per second while loaded", NamedTextColor.GRAY)));
+                } else if (use == Use.SUN) {
+                    meta.lore(java.util.List.of(Component.text("Place below a Power Flower for 10× EMC generation", NamedTextColor.GRAY)));
                 } else if (use == Use.ARMOR && meta instanceof LeatherArmorMeta leather) {
                     applyArmor(leather, material, tier);
                 } else if (use == Use.INFINITE_FUEL) {
@@ -104,13 +99,16 @@ final class ExpansionItems implements Listener {
         }
 
         boolean placeable() {
-            return use == Use.BLOCK || use == Use.FUEL_BLOCK || use == Use.FLOWER;
+            return use == Use.BLOCK || use == Use.FUEL_BLOCK || use == Use.FLOWER || use == Use.SUN;
+        }
+
+        boolean matchesMaterial(Material type) {
+            return type == material || use == Use.FLOWER && type == Material.BARREL;
         }
     }
 
     private final JavaPlugin plugin;
     private final PlayerDataManager data;
-    private final Set<Location> flowers = new HashSet<>();
     private final Set<Location> fueledFurnaces = new HashSet<>();
     private final Set<UUID> changedBalances = new HashSet<>();
     ExpansionItems(JavaPlugin plugin, PlayerDataManager data) {
@@ -128,9 +126,18 @@ final class ExpansionItems implements Listener {
         if (item == null || !item.hasItemMeta()) return null;
         for (var key : item.getPersistentDataContainer().getKeys()) {
             Spec spec = ITEMS.get(key);
-            if (spec != null && item.getType() == spec.material) return spec;
+            if (spec != null && spec.matchesMaterial(item.getType())) return spec;
         }
         return null;
+    }
+
+    static Spec byId(String id) {
+        return id == null ? null : ITEMS.get(AlchemyItems.key(id));
+    }
+
+    static Material canonicalMaterial(NamespacedKey key, Material material) {
+        Spec spec = ITEMS.get(key);
+        return spec != null && spec.matchesMaterial(material) ? spec.material : material;
     }
 
     static void registerRecipes() {
@@ -193,10 +200,13 @@ final class ExpansionItems implements Listener {
             Spec compressed = component(TIERS[tier] + "_compressed_collector", title(tier) + " Compressed Collector", tier);
             shaped(compressed, new String[]{"CCC", "CCC", "CCC"}, Map.of('C', collector));
             Spec flower = item(TIERS[tier] + "_power_flower", title(tier) + " Power Flower",
-                    Material.BARREL, Use.FLOWER, tier, 0);
+                    Material.FLOWER_POT, Use.FLOWER, tier, 0);
             shaped(flower, new String[]{"CLC", "RRR", "RRR"},
                     Map.of('C', compressed, 'L', AlchemyItems.Item.LINK, 'R', relay));
         }
+        Spec sun = item("compact_sun", "Compact Sun", Material.GLOWSTONE, Use.SUN, 0, 0);
+        shaped(sun, new String[]{"HFH", "FYF", "HFH"},
+                Map.of('H', shard, 'F', byId("yellow_fuel_block"), 'Y', matters[11]));
         armor(1, matters[1]);
         armor(2, matters[2]);
         armor(GREEN_MATTER_TIER, matters[GREEN_MATTER_TIER]);
@@ -232,6 +242,12 @@ final class ExpansionItems implements Listener {
     }
 
     private static RecipeChoice.ExactChoice choice(Object ingredient) {
+        if (ingredient instanceof Spec spec && spec.key.getKey().endsWith("_compressed_collector")) {
+            ItemStack current = spec.create();
+            ItemStack legacy = current.clone();
+            legacy.editMeta(meta -> meta.setEnchantmentGlintOverride(null));
+            return new RecipeChoice.ExactChoice(current, legacy);
+        }
         return ingredient instanceof RecipeChoice.ExactChoice exact ? exact : new RecipeChoice.ExactChoice(icon(ingredient));
     }
 
@@ -430,63 +446,9 @@ final class ExpansionItems implements Listener {
         if (placed) block.setType(replacement, true);
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onPlace(BlockPlaceEvent event) {
-        Spec spec = find(event.getItemInHand());
-        if (spec == null || !spec.placeable() || !(event.getBlock().getState() instanceof Barrel barrel)) return;
-        barrel.getPersistentDataContainer().set(BLOCK_ITEM, PersistentDataType.STRING, spec.key.getKey());
-        if (spec.use == Use.FLOWER) barrel.getPersistentDataContainer().set(OWNER, PersistentDataType.STRING,
-                event.getPlayer().getUniqueId().toString());
-        barrel.customName(Component.text(spec.name));
-        if (barrel.update(false, false) && spec.use == Use.FLOWER) flowers.add(barrel.getLocation());
-    }
-
-    private static Spec blockSpec(BlockState state) {
-        if (!(state instanceof Barrel barrel)) return null;
-        String id = barrel.getPersistentDataContainer().get(BLOCK_ITEM, PersistentDataType.STRING);
-        return id == null ? null : ITEMS.get(AlchemyItems.key(id));
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    public void onDrop(BlockDropItemEvent event) {
-        Spec spec = blockSpec(event.getBlockState());
-        if (spec == null) return;
-        for (var drop : event.getItems()) {
-            if (drop.getItemStack().getType() == Material.BARREL) {
-                drop.setItemStack(spec.create());
-                break;
-            }
-        }
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    public void onOpen(InventoryOpenEvent event) {
-        if (event.getInventory().getHolder(false) instanceof Barrel barrel && blockSpec(barrel) != null) event.setCancelled(true);
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    public void onHopper(InventoryMoveItemEvent event) {
-        if (event.getDestination().getHolder(false) instanceof Barrel barrel && blockSpec(barrel) != null) event.setCancelled(true);
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onExplosion(BlockExplodeEvent event) {
-        event.blockList().removeIf(ExpansionItems::isMarkedBarrel);
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onExplosion(EntityExplodeEvent event) {
-        event.blockList().removeIf(ExpansionItems::isMarkedBarrel);
-    }
-
-    private static boolean isMarkedBarrel(Block block) {
-        return block.getType() == Material.BARREL && blockSpec(block.getState(false)) != null;
-    }
-
     void start() {
         for (var world : Bukkit.getWorlds()) for (var chunk : world.getLoadedChunks()) scan(chunk);
         plugin.getServer().getScheduler().runTaskTimer(plugin, () -> {
-            flowers.removeIf(this::credit);
             fueledFurnaces.removeIf(this::continueBurning);
         }, 20, 20);
         plugin.getServer().getScheduler().runTaskTimer(plugin, () -> {
@@ -517,8 +479,6 @@ final class ExpansionItems implements Listener {
 
     private void scan(Chunk chunk) {
         for (BlockState state : chunk.getTileEntities()) {
-            Spec spec = blockSpec(state);
-            if (spec != null && spec.use == Use.FLOWER) flowers.add(state.getLocation());
             if (state instanceof Furnace furnace && fuelReserve(furnace) > 0) fueledFurnaces.add(state.getLocation());
         }
     }
@@ -526,20 +486,6 @@ final class ExpansionItems implements Listener {
     private static boolean loaded(Location location) {
         return location.isWorldLoaded() && location.getWorld().isChunkLoaded(location.getBlockX() >> 4,
                 location.getBlockZ() >> 4);
-    }
-
-    private boolean credit(Location location) {
-        if (!loaded(location)) return true;
-        if (!(location.getBlock().getState(false) instanceof Barrel barrel)) return true;
-        Spec spec = blockSpec(barrel);
-        if (spec == null || spec.use != Use.FLOWER) return true;
-        String owner = barrel.getPersistentDataContainer().get(OWNER, PersistentDataType.STRING);
-        if (owner != null) {
-            UUID account = UUID.fromString(owner);
-            data.get(account).addEmc(flowerRate(spec.tier));
-            changedBalances.add(account);
-        }
-        return false;
     }
 
     static long flowerRate(int tier) {

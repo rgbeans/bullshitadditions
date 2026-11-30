@@ -24,6 +24,8 @@ public final class SchematicHelper implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        PayloadTypeRegistry.clientboundPlay().register(ExpansionVisuals.TYPE, StreamCodec.unit(new ExpansionVisuals()));
+        ClientPlayNetworking.registerGlobalReceiver(ExpansionVisuals.TYPE, (payload, context) -> {});
         PayloadTypeRegistry.clientboundPlay().register(Query.TYPE, Query.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Target.TYPE, Target.CODEC);
         ClientPlayNetworking.registerGlobalReceiver(Query.TYPE, (query, context) -> {
@@ -41,6 +43,16 @@ public final class SchematicHelper implements ClientModInitializer {
 
             context.responseSender().sendPacket(new Target(query.id(), pos, describe(state)));
         });
+    }
+
+    // Registering the channel lets Paper show project models only to clients that include them.
+    private record ExpansionVisuals() implements CustomPacketPayload {
+        private static final Type<ExpansionVisuals> TYPE = new Type<>(Identifier.fromNamespaceAndPath(NAMESPACE, "expansion_visuals"));
+
+        @Override
+        public Type<ExpansionVisuals> type() {
+            return TYPE;
+        }
     }
 
     private static String describe(BlockState state) {

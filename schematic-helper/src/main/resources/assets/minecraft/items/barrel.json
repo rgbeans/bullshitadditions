@@ -29,404 +29,308 @@
         "when": "black_matter_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/gray_matter"
+          "model": "bullshitadditions:block/projectexpansion/black_matter_block"
         }
       },
       {
         "when": "red_matter_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/red_matter"
+          "model": "bullshitadditions:block/projectexpansion/red_matter_block"
         }
       },
       {
         "when": "magenta_matter_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/magenta_matter"
+          "model": "bullshitadditions:block/projectexpansion/matter/magenta"
         }
       },
       {
         "when": "pink_matter_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/pink_matter"
+          "model": "bullshitadditions:block/projectexpansion/matter/pink"
         }
       },
       {
         "when": "purple_matter_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/purple_matter"
+          "model": "bullshitadditions:block/projectexpansion/matter/purple"
         }
       },
       {
         "when": "violet_matter_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/violet_matter"
+          "model": "bullshitadditions:block/projectexpansion/matter/violet"
         }
       },
       {
         "when": "blue_matter_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/blue_matter"
+          "model": "bullshitadditions:block/projectexpansion/matter/blue"
         }
       },
       {
         "when": "cyan_matter_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/cyan_matter"
+          "model": "bullshitadditions:block/projectexpansion/matter/cyan"
         }
       },
       {
         "when": "green_matter_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/green_matter"
+          "model": "bullshitadditions:block/projectexpansion/matter/green"
         }
       },
       {
         "when": "lime_matter_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/lime_matter"
+          "model": "bullshitadditions:block/projectexpansion/matter/lime"
         }
       },
       {
         "when": "yellow_matter_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/yellow_matter"
+          "model": "bullshitadditions:block/projectexpansion/matter/yellow"
         }
       },
       {
         "when": "orange_matter_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/orange_matter"
+          "model": "bullshitadditions:block/projectexpansion/matter/orange"
         }
       },
       {
         "when": "white_matter_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/white_matter"
+          "model": "bullshitadditions:block/projectexpansion/matter/white"
         }
       },
       {
         "when": "fading_matter_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/fading_matter"
+          "model": "bullshitadditions:block/projectexpansion/matter/fading"
         }
       },
       {
         "when": "alchemical_coal_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/alchemical_coal"
+          "model": "bullshitadditions:block/projectexpansion/alchemical_coal_block"
         }
       },
       {
         "when": "mobius_fuel_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/mobius_fuel"
+          "model": "bullshitadditions:block/projectexpansion/mobius_fuel_block"
         }
       },
       {
         "when": "aeternalis_fuel_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/aeternalis_fuel"
+          "model": "bullshitadditions:block/projectexpansion/aeternalis_fuel_block"
         }
       },
       {
         "when": "magenta_fuel_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/magenta_fuel"
+          "model": "bullshitadditions:block/projectexpansion/fuel/magenta"
         }
       },
       {
         "when": "pink_fuel_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/pink_fuel"
+          "model": "bullshitadditions:block/projectexpansion/fuel/pink"
         }
       },
       {
         "when": "purple_fuel_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/purple_fuel"
+          "model": "bullshitadditions:block/projectexpansion/fuel/purple"
         }
       },
       {
         "when": "violet_fuel_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/violet_fuel"
+          "model": "bullshitadditions:block/projectexpansion/fuel/violet"
         }
       },
       {
         "when": "blue_fuel_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/blue_fuel"
+          "model": "bullshitadditions:block/projectexpansion/fuel/blue"
         }
       },
       {
         "when": "cyan_fuel_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/cyan_fuel"
+          "model": "bullshitadditions:block/projectexpansion/fuel/cyan"
         }
       },
       {
         "when": "green_fuel_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/green_fuel"
+          "model": "bullshitadditions:block/projectexpansion/fuel/green"
         }
       },
       {
         "when": "lime_fuel_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/lime_fuel"
+          "model": "bullshitadditions:block/projectexpansion/fuel/lime"
         }
       },
       {
         "when": "yellow_fuel_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/yellow_fuel"
+          "model": "bullshitadditions:block/projectexpansion/fuel/yellow"
         }
       },
       {
         "when": "orange_fuel_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/orange_fuel"
+          "model": "bullshitadditions:block/projectexpansion/fuel/orange"
         }
       },
       {
         "when": "white_fuel_block",
         "model": {
           "type": "minecraft:model",
-          "model": "bullshitadditions:item/white_fuel"
+          "model": "bullshitadditions:block/projectexpansion/fuel/white"
         }
       },
       {
         "when": "basic_power_flower",
         "model": {
           "type": "minecraft:model",
-          "model": "minecraft:item/nether_star",
-          "tints": [
-            {
-              "type": "minecraft:constant",
-              "value": -6052957
-            }
-          ]
+          "model": "bullshitadditions:block/projectexpansion/power_flower/basic"
         }
       },
       {
         "when": "black_power_flower",
         "model": {
           "type": "minecraft:model",
-          "model": "minecraft:item/nether_star",
-          "tints": [
-            {
-              "type": "minecraft:constant",
-              "value": -14474964
-            }
-          ]
+          "model": "bullshitadditions:block/projectexpansion/power_flower/dark"
         }
       },
       {
         "when": "red_power_flower",
         "model": {
           "type": "minecraft:model",
-          "model": "minecraft:item/nether_star",
-          "tints": [
-            {
-              "type": "minecraft:constant",
-              "value": -4709326
-            }
-          ]
+          "model": "bullshitadditions:block/projectexpansion/power_flower/red"
         }
       },
       {
         "when": "magenta_power_flower",
         "model": {
           "type": "minecraft:model",
-          "model": "minecraft:item/nether_star",
-          "tints": [
-            {
-              "type": "minecraft:constant",
-              "value": -3198317
-            }
-          ]
+          "model": "bullshitadditions:block/projectexpansion/power_flower/magenta"
         }
       },
       {
         "when": "pink_power_flower",
         "model": {
           "type": "minecraft:model",
-          "model": "minecraft:item/nether_star",
-          "tints": [
-            {
-              "type": "minecraft:constant",
-              "value": -1534805
-            }
-          ]
+          "model": "bullshitadditions:block/projectexpansion/power_flower/pink"
         }
       },
       {
         "when": "purple_power_flower",
         "model": {
           "type": "minecraft:model",
-          "model": "minecraft:item/nether_star",
-          "tints": [
-            {
-              "type": "minecraft:constant",
-              "value": -8836433
-            }
-          ]
+          "model": "bullshitadditions:block/projectexpansion/power_flower/purple"
         }
       },
       {
         "when": "violet_power_flower",
         "model": {
           "type": "minecraft:model",
-          "model": "minecraft:item/nether_star",
-          "tints": [
-            {
-              "type": "minecraft:constant",
-              "value": -7183906
-            }
-          ]
+          "model": "bullshitadditions:block/projectexpansion/power_flower/violet"
         }
       },
       {
         "when": "blue_power_flower",
         "model": {
           "type": "minecraft:model",
-          "model": "minecraft:item/nether_star",
-          "tints": [
-            {
-              "type": "minecraft:constant",
-              "value": -13013539
-            }
-          ]
+          "model": "bullshitadditions:block/projectexpansion/power_flower/blue"
         }
       },
       {
         "when": "cyan_power_flower",
         "model": {
           "type": "minecraft:model",
-          "model": "minecraft:item/nether_star",
-          "tints": [
-            {
-              "type": "minecraft:constant",
-              "value": -14502210
-            }
-          ]
+          "model": "bullshitadditions:block/projectexpansion/power_flower/cyan"
         }
       },
       {
         "when": "green_power_flower",
         "model": {
           "type": "minecraft:model",
-          "model": "minecraft:item/nether_star",
-          "tints": [
-            {
-              "type": "minecraft:constant",
-              "value": -13531061
-            }
-          ]
+          "model": "bullshitadditions:block/projectexpansion/power_flower/green"
         }
       },
       {
         "when": "lime_power_flower",
         "model": {
           "type": "minecraft:model",
-          "model": "minecraft:item/nether_star",
-          "tints": [
-            {
-              "type": "minecraft:constant",
-              "value": -8207565
-            }
-          ]
+          "model": "bullshitadditions:block/projectexpansion/power_flower/lime"
         }
       },
       {
         "when": "yellow_power_flower",
         "model": {
           "type": "minecraft:model",
-          "model": "minecraft:item/nether_star",
-          "tints": [
-            {
-              "type": "minecraft:constant",
-              "value": -731325
-            }
-          ]
+          "model": "bullshitadditions:block/projectexpansion/power_flower/yellow"
         }
       },
       {
         "when": "orange_power_flower",
         "model": {
           "type": "minecraft:model",
-          "model": "minecraft:item/nether_star",
-          "tints": [
-            {
-              "type": "minecraft:constant",
-              "value": -617176
-            }
-          ]
+          "model": "bullshitadditions:block/projectexpansion/power_flower/orange"
         }
       },
       {
         "when": "white_power_flower",
         "model": {
           "type": "minecraft:model",
-          "model": "minecraft:item/nether_star",
-          "tints": [
-            {
-              "type": "minecraft:constant",
-              "value": -1118482
-            }
-          ]
+          "model": "bullshitadditions:block/projectexpansion/power_flower/white"
         }
       },
       {
         "when": "fading_power_flower",
         "model": {
           "type": "minecraft:model",
-          "model": "minecraft:item/nether_star",
-          "tints": [
-            {
-              "type": "minecraft:constant",
-              "value": -9141617
-            }
-          ]
+          "model": "bullshitadditions:block/projectexpansion/power_flower/fading"
         }
       },
       {
         "when": "final_power_flower",
         "model": {
           "type": "minecraft:model",
-          "model": "minecraft:item/nether_star",
-          "tints": [
-            {
-              "type": "minecraft:constant",
-              "value": -1655041
-            }
-          ]
+          "model": "bullshitadditions:block/projectexpansion/power_flower/final"
         }
       }
     ],

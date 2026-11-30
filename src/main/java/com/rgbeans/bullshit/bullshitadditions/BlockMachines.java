@@ -339,7 +339,8 @@ final class BlockMachines implements Listener {
     private int breakBlock(Container machine, Block target, long balance) {
         if (target.isEmpty() || target.isLiquid() || target.getType().getHardness() < 0
                 || target.getType() == Material.PISTON_HEAD || target.getType() == Material.MOVING_PISTON
-                || Elevator.isElevator(target) || target.getState() instanceof TileState || isMultiBlock(target.getBlockData())) return 0;
+                || Elevator.isElevator(target) || target.getState() instanceof TileState || ExpansionBlocks.isManagedNonTile(target)
+                || isMultiBlock(target.getBlockData())) return 0;
         ItemStack pickaxe = tool(machine);
         if (pickaxe == null || !target.isPreferredTool(pickaxe)) return 0;
         boolean mending = pickaxe.containsEnchantment(Enchantment.MENDING);

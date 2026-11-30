@@ -43,7 +43,7 @@ public final class TransmutationTable implements Listener {
         for (NamespacedKey key : data.getKeys()) {
             if (key.getNamespace().equals("bullshitadditions") && !key.equals(MatterArmor.LEGACY_PERKS)
                     && data.has(key, PersistentDataType.BOOLEAN)) {
-                return new Identity(key, item.getType());
+                return new Identity(key, ExpansionItems.canonicalMaterial(key, item.getType()));
             }
         }
         return null;

@@ -1,0 +1,7 @@
+{
+	"parent": "bullshitadditions:block/projectexpansion/power_flower/base",
+	"textures": {
+		"collector": "bullshitadditions:block/projectexpansion/collector/cyan",
+		"relay": "bullshitadditions:block/projectexpansion/relay/cyan"
+	}
+}

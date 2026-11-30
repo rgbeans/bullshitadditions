@@ -1,0 +1,7 @@
+{
+	"parent": "bullshitadditions:block/projectexpansion/power_flower/base",
+	"textures": {
+		"collector": "bullshitadditions:block/projectexpansion/collector/fading",
+		"relay": "bullshitadditions:block/projectexpansion/relay/fading"
+	}
+}
