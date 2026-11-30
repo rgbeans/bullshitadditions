@@ -1,0 +1,275 @@
+package com.rgbeans.bullshit.bullshitadditions;
+
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.FurnaceBurnEvent;
+import org.bukkit.event.inventory.PrepareItemCraftEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.RecipeChoice;
+import org.bukkit.inventory.ShapedRecipe;
+import org.bukkit.inventory.ShapelessRecipe;
+import org.bukkit.inventory.meta.Damageable;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+final class AlchemyItems implements Listener {
+    private static final NamespacedKey CHARGE = key("star_charge");
+
+    enum Item {
+        COAL("alchemical_coal", "Alchemical Coal", Material.COAL, 6_400, 0),
+        MOBIUS("mobius_fuel", "Mobius Fuel", Material.COAL, 25_600, 0),
+        AETERNALIS("aeternalis_fuel", "Aeternalis Fuel", Material.COAL, 102_400, 0),
+        LOW("low_covalence_dust", "Low Covalence Dust", Material.GUNPOWDER, 0, 0),
+        MEDIUM("medium_covalence_dust", "Medium Covalence Dust", Material.GLOWSTONE_DUST, 0, 0),
+        HIGH("high_covalence_dust", "High Covalence Dust", Material.REDSTONE, 0, 0),
+        EIN("klein_star_ein", "Klein Star Ein", Material.AMETHYST_SHARD, 0, 50_000),
+        ZWEI("klein_star_zwei", "Klein Star Zwei", Material.AMETHYST_SHARD, 0, 200_000),
+        DREI("klein_star_drei", "Klein Star Drei", Material.AMETHYST_SHARD, 0, 800_000),
+        VIER("klein_star_vier", "Klein Star Vier", Material.AMETHYST_SHARD, 0, 3_200_000),
+        SPHERE("klein_star_sphere", "Klein Star Sphere", Material.AMETHYST_SHARD, 0, 12_800_000),
+        OMEGA("klein_star_omega", "Klein Star Omega", Material.AMETHYST_SHARD, 0, 51_200_000),
+        CHEST("alchemical_chest", "Alchemical Chest", Material.BARREL, 0, 0),
+        POUCH("alchemical_pouch", "Alchemical Pouch", Material.RABBIT_HIDE, 0, 0);
+
+        final NamespacedKey key;
+        final String title;
+        final Material material;
+        final int burnTicks;
+        final int capacity;
+
+        Item(String id, String title, Material material, int burnTicks, int capacity) {
+            this.key = key(id);
+            this.title = title;
+            this.material = material;
+            this.burnTicks = burnTicks;
+            this.capacity = capacity;
+        }
+
+        ItemStack create() {
+            ItemStack stack = new ItemStack(material);
+            stack.editMeta(meta -> {
+                meta.displayName(Component.text(title, NamedTextColor.AQUA));
+                meta.getPersistentDataContainer().set(key, PersistentDataType.BOOLEAN, true);
+                skin(meta, key.getKey());
+                if (capacity > 0 || this == CHEST || this == POUCH) meta.setMaxStackSize(1);
+                if (burnTicks > 0) meta.lore(List.of(Component.text("Smelts " + burnTicks / 200 + " items", NamedTextColor.GRAY)));
+                if (repair(this) > 0) meta.lore(List.of(Component.text("Right-click to repair the item in your offhand", NamedTextColor.GRAY)));
+            });
+            if (capacity > 0) setCharge(stack, this, 0);
+            return stack;
+        }
+
+        boolean matches(ItemStack stack) {
+            return stack != null && stack.getType() == material
+                    && stack.getPersistentDataContainer().has(key, PersistentDataType.BOOLEAN);
+        }
+    }
+
+    static NamespacedKey key(String id) {
+        return new NamespacedKey("bullshitadditions", id);
+    }
+
+    static void skin(ItemMeta meta, String id) {
+        var model = meta.getCustomModelDataComponent();
+        model.setStrings(List.of(id));
+        meta.setCustomModelDataComponent(model);
+    }
+
+    static Item identify(ItemStack stack) {
+        if (stack == null || !stack.hasItemMeta()) return null;
+        for (Item item : Item.values()) if (item.matches(stack)) return item;
+        return null;
+    }
+
+    static int charge(ItemStack star, Item tier) {
+        return Math.clamp(star.getPersistentDataContainer().getOrDefault(CHARGE, PersistentDataType.INTEGER, 0),
+                0, tier.capacity);
+    }
+
+    static void setCharge(ItemStack star, Item tier, int value) {
+        star.editMeta(meta -> {
+            meta.getPersistentDataContainer().set(CHARGE, PersistentDataType.INTEGER, value);
+            if (meta instanceof Damageable damage) {
+                damage.setMaxDamage(tier.capacity);
+                damage.setDamage(Math.min(tier.capacity - 1, tier.capacity - value));
+            }
+            meta.lore(List.of(Component.text("EMC: " + EMCEngine.formatEmc(value) + " / "
+                    + EMCEngine.formatEmc(tier.capacity), NamedTextColor.GRAY)));
+        });
+    }
+
+    static boolean spendStar(Player player, long cost, boolean debit) {
+        if (cost <= 0 || cost > Item.OMEGA.capacity) return false;
+        var inventory = player.getInventory();
+        ItemStack[] slots = inventory.getStorageContents();
+        for (int i = 0; i <= slots.length; i++) {
+            ItemStack stack = i == slots.length ? inventory.getItemInOffHand() : slots[i];
+            Item tier = identify(stack);
+            if (tier == null || tier.capacity == 0 || stack.getAmount() != 1) continue;
+            int available = charge(stack, tier);
+            if (available < cost) continue;
+            if (debit) {
+                setCharge(stack, tier, available - (int) cost);
+                if (i == slots.length) inventory.setItemInOffHand(stack);
+                else inventory.setItem(i, stack);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    static void registerTransmutables() {
+        register(Item.COAL, 4 * value(Material.COAL));
+        register(Item.MOBIUS, 16 * value(Material.COAL));
+        register(Item.AETERNALIS, 64 * value(Material.COAL));
+        register(Item.LOW, (8 * value(Material.COBBLESTONE) + value(Material.CHARCOAL)) / 40);
+        register(Item.MEDIUM, (value(Material.IRON_INGOT) + value(Material.REDSTONE)) / 40);
+        register(Item.HIGH, (value(Material.DIAMOND) + value(Material.COAL)) / 40);
+    }
+
+    static long value(ItemStack stack) {
+        Item item = identify(stack);
+        if (item != null) {
+            var registered = TransmutationTable.getTransmutable(item.key.getKey());
+            return registered == null ? 0 : registered.emc();
+        }
+        return stack.hasItemMeta() ? 0 : value(stack.getType());
+    }
+
+    private static void register(Item item, long cost) {
+        if (cost > 0) TransmutationTable.registerTransmutable(new TransmutationTable.TransmutableItem(
+                item.key.getKey(), item.material, item::create, item.key, cost));
+    }
+
+    private static long value(Material material) {
+        Long value = EMCEngine.get(material);
+        return value == null ? 0 : value;
+    }
+
+    static void registerRecipes() {
+        shapeless(Item.COAL, 1, Material.COAL, 4);
+        shapeless(Item.MOBIUS, 1, Item.COAL, 4);
+        shapeless(Item.AETERNALIS, 1, Item.MOBIUS, 4);
+        shapeless(Item.LOW, 40, Material.COBBLESTONE, 8, Material.CHARCOAL, 1);
+        shapeless(Item.MEDIUM, 40, Material.IRON_INGOT, 1, Material.REDSTONE, 1);
+        shapeless(Item.HIGH, 40, Material.DIAMOND, 1, Material.COAL, 1);
+        shaped(Item.EIN.key, Item.EIN.title, Item.EIN.create(), new String[]{"MMM", "MDM", "MMM"},
+                Map.of('M', Item.MOBIUS, 'D', Material.DIAMOND));
+        Item previous = Item.EIN;
+        for (Item tier : List.of(Item.ZWEI, Item.DREI, Item.VIER, Item.SPHERE, Item.OMEGA)) {
+            shapeless(tier, 1, previous, 4);
+            previous = tier;
+        }
+        shaped(Item.CHEST.key, Item.CHEST.title, Item.CHEST.create(), new String[]{"LMH", "SDS", "ICI"},
+                Map.of('L', Item.LOW, 'M', Item.MEDIUM, 'H', Item.HIGH, 'S', Material.STONE, 'D', Material.DIAMOND,
+                        'I', Material.IRON_INGOT, 'C', Material.CHEST));
+        shaped(Item.POUCH.key, Item.POUCH.title, Item.POUCH.create(), new String[]{"HHH", "WCW", "WWW"},
+                Map.of('H', Item.HIGH, 'W', Material.WHITE_WOOL, 'C', Item.CHEST));
+    }
+
+    static void shaped(NamespacedKey key, String title, ItemStack result, String[] rows, Map<Character, Object> ingredients) {
+        var recipe = new ShapedRecipe(key, result);
+        recipe.shape(rows);
+        ingredients.forEach((symbol, ingredient) -> recipe.setIngredient(symbol, choice(ingredient)));
+        Bukkit.addRecipe(recipe);
+        var grid = new ItemStack[9];
+        for (int y = 0; y < rows.length; y++) {
+            for (int x = 0; x < rows[y].length(); x++) {
+                Object ingredient = ingredients.get(rows[y].charAt(x));
+                if (ingredient != null) grid[y * 3 + x] = icon(ingredient);
+            }
+        }
+        RecipeRegistry.register(new RecipeInfo(title, result, grid));
+    }
+
+    private static void shapeless(Item result, int count, Object... groups) {
+        ItemStack stack = result.create().asQuantity(count);
+        var recipe = new ShapelessRecipe(result.key, stack);
+        var grid = new ArrayList<ItemStack>();
+        for (int i = 0; i < groups.length; i += 2) {
+            for (int n = 0; n < (int) groups[i + 1]; n++) {
+                recipe.addIngredient(choice(groups[i]));
+                grid.add(icon(groups[i]));
+            }
+        }
+        Bukkit.addRecipe(recipe);
+        RecipeRegistry.register(new RecipeInfo(result.title, stack, grid.toArray(new ItemStack[9])));
+    }
+
+    private static RecipeChoice choice(Object ingredient) {
+        return ingredient instanceof Item item ? new RecipeChoice.ExactChoice(item.create())
+                : new RecipeChoice.MaterialChoice((Material) ingredient);
+    }
+
+    private static ItemStack icon(Object ingredient) {
+        return ingredient instanceof Item item ? item.create() : new ItemStack((Material) ingredient);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onFuel(FurnaceBurnEvent event) {
+        Item item = identify(event.getFuel());
+        if (item != null && item.burnTicks > 0) event.setBurnTime(item.burnTicks);
+    }
+
+    @EventHandler
+    public void onPrepare(PrepareItemCraftEvent event) {
+        // A carrier material is not an interchangeable vanilla crafting ingredient.
+        var result = event.getInventory().getResult();
+        if (result == null) return;
+        var recipe = event.getRecipe();
+        var exact = new ArrayList<ItemStack>();
+        if (recipe instanceof ShapedRecipe shaped) collectExact(shaped.getChoiceMap().values(), exact);
+        if (recipe instanceof ShapelessRecipe shapeless) collectExact(shapeless.getChoiceList(), exact);
+        for (ItemStack input : event.getInventory().getMatrix()) {
+            if (identify(input) != null && exact.stream().noneMatch(input::isSimilar)) {
+                event.getInventory().setResult(null);
+                return;
+            }
+        }
+    }
+
+    private static void collectExact(Iterable<RecipeChoice> choices, List<ItemStack> output) {
+        for (RecipeChoice choice : choices) {
+            if (choice instanceof RecipeChoice.ExactChoice exact) output.addAll(exact.getChoices());
+        }
+    }
+
+    @EventHandler
+    public void onRepair(PlayerInteractEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND || !event.getAction().isRightClick()
+                || event.getAction() == org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK
+                && event.useInteractedBlock() == org.bukkit.event.Event.Result.DENY) return;
+        ItemStack held = event.getItem();
+        int amount = repair(identify(held));
+        if (amount == 0) return;
+        event.setCancelled(true);
+        var inventory = event.getPlayer().getInventory();
+        ItemStack tool = inventory.getItemInOffHand();
+        if (identify(tool) != null || !(tool.getItemMeta() instanceof Damageable damage)
+                || !damage.hasDamage() || damage.getDamage() <= 0) return;
+        damage.setDamage(Math.max(0, damage.getDamage() - amount));
+        tool.setItemMeta(damage);
+        inventory.setItemInOffHand(tool);
+        held.setAmount(held.getAmount() - 1);
+        inventory.setItemInMainHand(held);
+    }
+
+    private static int repair(Item item) {
+        if (item == Item.LOW) return 16;
+        if (item == Item.MEDIUM) return 128;
+        if (item == Item.HIGH) return 512;
+        return 0;
+    }
+}

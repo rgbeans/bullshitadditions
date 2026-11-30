@@ -24,6 +24,7 @@ public final class GrayMatter {
                 ChatColor.GRAY + "Dense with potential",
                 ChatColor.DARK_GRAY + "Highly concentrated EMC"
         ));
+        AlchemyItems.skin(meta, "gray_matter");
         meta.setEnchantmentGlintOverride(true);
         meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
         meta.getPersistentDataContainer().set(KEY, PersistentDataType.BOOLEAN, true);

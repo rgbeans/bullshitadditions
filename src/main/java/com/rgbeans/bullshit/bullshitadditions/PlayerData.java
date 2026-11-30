@@ -1,6 +1,7 @@
 package com.rgbeans.bullshit.bullshitadditions;
 
 import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -8,6 +9,15 @@ import java.util.Set;
 public final class PlayerData {
 
     private double emc;
+    private ItemStack[] pouch;
+
+    ItemStack[] pouch() {
+        return pouch;
+    }
+
+    void setPouch(ItemStack[] contents) {
+        pouch = contents;
+    }
     private final Set<Material> learned = new HashSet<>();
     private final Set<String> learnedCustom = new HashSet<>();
 

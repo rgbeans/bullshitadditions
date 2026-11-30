@@ -225,9 +225,9 @@ final class BlockMachines implements Listener {
                 data.set(REMAINING, PersistentDataType.INTEGER, interval);
             }
             case FUEL_SLOT -> {
-                if (cursor.isEmpty() || cursor.hasItemMeta()) return;
-                Long value = EMCEngine.get(cursor.getType());
-                if (value == null || value <= 0) return;
+                if (cursor.isEmpty()) return;
+                long value = AlchemyItems.value(cursor);
+                if (value <= 0) return;
                 int amount = click.isRightClick() ? 1 : cursor.getAmount();
                 long balance = fuel(machine);
                 if (value > (Long.MAX_VALUE - balance) / amount) return;

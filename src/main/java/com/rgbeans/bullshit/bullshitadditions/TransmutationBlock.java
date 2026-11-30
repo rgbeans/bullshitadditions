@@ -43,6 +43,7 @@ public final class TransmutationBlock implements Listener {
 
         PlayerProfile profile = Bukkit.createProfile(UUID.randomUUID());
         profile.getProperties().add(new ProfileProperty("textures", BASE64, null));
+        AlchemyItems.skin(meta, "transmutation_table");
         meta.setPlayerProfile(profile);
 
         meta.setDisplayName(ChatColor.DARK_PURPLE + "Transmutation Table");

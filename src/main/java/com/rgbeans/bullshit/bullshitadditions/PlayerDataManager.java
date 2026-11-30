@@ -1,6 +1,7 @@
 package com.rgbeans.bullshit.bullshitadditions;
 
 import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -31,6 +32,9 @@ public final class PlayerDataManager {
         file.getParentFile().mkdirs();
         FileConfiguration config = new YamlConfiguration();
         config.set("emc", data.emc());
+        if (data.pouch() != null) {
+            config.set("alchemicalPouch", Base64.getEncoder().encodeToString(ItemStack.serializeItemsAsBytes(data.pouch())));
+        }
 
         List<String> learned = new ArrayList<>();
         for (Material mat : data.learned()) {
@@ -70,6 +74,14 @@ public final class PlayerDataManager {
             emc = 0;
         }
         PlayerData data = new PlayerData(emc);
+        String pouch = config.getString("alchemicalPouch");
+        if (pouch != null) {
+            try {
+                data.setPouch(ItemStack.deserializeItemsFromBytes(Base64.getDecoder().decode(pouch)));
+            } catch (IllegalArgumentException e) {
+                plugin.getLogger().log(Level.WARNING, "Could not load alchemical pouch for " + uuid, e);
+            }
+        }
 
         for (String name : config.getStringList("learned")) {
             Material mat = Material.getMaterial(name);

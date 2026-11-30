@@ -41,6 +41,7 @@ public final class Bullshitadditions extends JavaPlugin {
     private GravityGunListener gravityGunListener;
     private HerobrineSightings herobrine;
     private Upper upper;
+    private AlchemyStorage alchemyStorage;
     private boolean showingEmc;
     private final Map<UUID, int[]> lastAmmoCounts = new HashMap<>();
 
@@ -57,6 +58,9 @@ public final class Bullshitadditions extends JavaPlugin {
         configMenu = new ConfigMenu(settings, this::settingChanged, getLogger());
         playerDataManager = new PlayerDataManager(this);
         transmutationTable = new TransmutationTable(this, playerDataManager);
+        alchemyStorage = new AlchemyStorage(playerDataManager);
+        getServer().getPluginManager().registerEvents(alchemyStorage, this);
+        getServer().getPluginManager().registerEvents(new AlchemyItems(), this);
         recipeGui = new RecipeGui(this);
         energyCondenser = new EnergyCondenser(this);
         BlockMachines blockMachines = new BlockMachines(this);
@@ -67,7 +71,7 @@ public final class Bullshitadditions extends JavaPlugin {
         upper.start();
         getServer().getPluginManager().registerEvents(new Elevator(this), this);
         getServer().getPluginManager().registerEvents(new TransmutationTablet(transmutationTable), this);
-        getServer().getPluginManager().registerEvents(new SchematicWand(this, playerDataManager), this);
+        getServer().getPluginManager().registerEvents(new SchematicWand(this), this);
 
         getServer().getPluginManager().registerEvents(new GunListener(), this);
         getServer().getPluginManager().registerEvents(new RifleListener(), this);
@@ -97,6 +101,7 @@ public final class Bullshitadditions extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (alchemyStorage != null) alchemyStorage.stop();
         if (upper != null) upper.stop();
         if (gravityGunListener != null) gravityGunListener.releaseAll();
         if (herobrine != null) herobrine.clear();
@@ -395,19 +400,23 @@ public final class Bullshitadditions extends JavaPlugin {
     }
 
     private void registerRecipes() {
+        AlchemyItems.registerRecipes();
         ItemStack tablet = TransmutationTablet.createItem();
         ItemStack shell = new ItemStack(Material.SHULKER_SHELL);
         ItemStack rod = new ItemStack(Material.BREEZE_ROD);
         ItemStack endRod = new ItemStack(Material.END_ROD);
         ItemStack conduit = new ItemStack(Material.CONDUIT);
         ItemStack grayMatter = GrayMatter.create();
+        ItemStack legacyGrayMatter = grayMatter.clone();
+        legacyGrayMatter.editMeta(meta -> meta.setCustomModelDataComponent(null));
+        var grayMatterChoice = new RecipeChoice.ExactChoice(grayMatter, legacyGrayMatter);
 
         ShapedRecipe tabletRecipe = new ShapedRecipe(TransmutationTablet.KEY, tablet);
         tabletRecipe.shape("SES", "RGR", "SCS");
         tabletRecipe.setIngredient('S', Material.SHULKER_SHELL);
         tabletRecipe.setIngredient('E', Material.END_ROD);
         tabletRecipe.setIngredient('R', Material.BREEZE_ROD);
-        tabletRecipe.setIngredient('G', new RecipeChoice.ExactChoice(grayMatter));
+        tabletRecipe.setIngredient('G', grayMatterChoice);
         tabletRecipe.setIngredient('C', Material.CONDUIT);
         getServer().addRecipe(tabletRecipe);
         RecipeRegistry.register(new RecipeInfo("Transmutation Tablet", tablet, new ItemStack[]{
@@ -417,7 +426,7 @@ public final class Bullshitadditions extends JavaPlugin {
         ItemStack wand = SchematicWand.createItem();
         ShapedRecipe wandRecipe = new ShapedRecipe(SchematicWand.KEY, wand);
         wandRecipe.shape("  G", " R ", "R  ");
-        wandRecipe.setIngredient('G', new RecipeChoice.ExactChoice(grayMatter));
+        wandRecipe.setIngredient('G', grayMatterChoice);
         wandRecipe.setIngredient('R', Material.BREEZE_ROD);
         getServer().addRecipe(wandRecipe);
         RecipeRegistry.register(new RecipeInfo("Schematic Wand", wand, new ItemStack[]{
@@ -634,27 +643,9 @@ public final class Bullshitadditions extends JavaPlugin {
         transIngredients[7] = new ItemStack(Material.REDSTONE);
         RecipeRegistry.register(new RecipeInfo("Transmutation Table", TransmutationBlock.createItem(), transIngredients));
 
-        ShapedRecipe condenserRecipe = new ShapedRecipe(
-                new NamespacedKey(this, "energy_condenser"),
-                EnergyCondenser.createItem()
-        );
-        condenserRecipe.shape("ODO", "DTD", "ODO");
-        condenserRecipe.setIngredient('O', Material.OBSIDIAN);
-        condenserRecipe.setIngredient('D', Material.DIAMOND);
-        condenserRecipe.setIngredient('T', Material.ENDER_CHEST);
-        getServer().addRecipe(condenserRecipe);
-
-        ItemStack[] condenserIngredients = new ItemStack[9];
-        condenserIngredients[0] = new ItemStack(Material.OBSIDIAN);
-        condenserIngredients[1] = new ItemStack(Material.DIAMOND);
-        condenserIngredients[2] = new ItemStack(Material.OBSIDIAN);
-        condenserIngredients[3] = new ItemStack(Material.DIAMOND);
-        condenserIngredients[4] = new ItemStack(Material.ENDER_CHEST);
-        condenserIngredients[5] = new ItemStack(Material.DIAMOND);
-        condenserIngredients[6] = new ItemStack(Material.OBSIDIAN);
-        condenserIngredients[7] = new ItemStack(Material.DIAMOND);
-        condenserIngredients[8] = new ItemStack(Material.OBSIDIAN);
-        RecipeRegistry.register(new RecipeInfo("Energy Condenser", EnergyCondenser.createItem(), condenserIngredients));
+        AlchemyItems.shaped(new NamespacedKey(this, "energy_condenser"), "Energy Condenser",
+                EnergyCondenser.createItem(), new String[]{"ODO", "DCD", "ODO"},
+                Map.of('O', Material.OBSIDIAN, 'D', Material.DIAMOND, 'C', AlchemyItems.Item.CHEST));
 
         ShapedRecipe grayMatterRecipe = new ShapedRecipe(
                 new NamespacedKey(this, "gray_matter"),
@@ -675,6 +666,7 @@ public final class Bullshitadditions extends JavaPlugin {
     }
 
     private void registerTransmutableItems() {
+        AlchemyItems.registerTransmutables();
         registerCraftedTransmutable("elevator", Elevator.MATERIAL, Elevator::createItem, Elevator.KEY);
         registerCraftedTransmutable("upper", Material.BARREL, Upper::createItem, Upper.KEY);
         registerCraftedTransmutable("block_breaker", Material.DISPENSER,

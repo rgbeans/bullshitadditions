@@ -90,15 +90,37 @@ Right-click the enchanted popped chorus fruit to open your transmutation table f
 | Breeze Rod | Gray Matter | Breeze Rod |
 | Shulker Shell | Conduit | Shulker Shell |
 
+## Alchemy
+
+All recipes are available in `/recipes`. Open the Transmutation Table or Tablet, pick up a Klein Star onto your inventory cursor, and left-click the **Klein Star Charger** to fill it from your EMC balance. Right-click the charger to return the star's charge to your balance.
+
+| Klein Star | EMC capacity |
+| --- | ---: |
+| Ein | 50,000 |
+| Zwei | 200,000 |
+| Drei | 800,000 |
+| Vier | 3,200,000 |
+| Sphere | 12,800,000 |
+| Omega | 51,200,000 |
+
+Craft Ein from eight Mobius Fuel around a diamond. Four empty stars of the same tier upgrade to one star of the next tier.
+
+Four coal make Alchemical Coal, four Alchemical Coal make Mobius Fuel, and four Mobius Fuel make Aeternalis Fuel. They smelt 32, 128, and 512 items per fuel, respectively.
+
+Each Covalence Dust recipe yields 40 dust. Hold dust in your main hand and right-click to repair the damaged item in your offhand. Low, Medium, and High dust restore up to 16, 128, and 512 durability per use.
+
+The shared Alchemical Chest and personal Alchemical Pouch each hold 54 stacks. Place and right-click the chest, or right-click the pouch in your main hand. All pouches open the same storage for the player holding them. The Energy Condenser recipe now uses an Alchemical Chest in its center.
+
 ## Schematic Wand
 
-Craft it with Gray Matter in the top-right slot, a Breeze Rod in the center, and a Breeze Rod in the bottom-left slot. Both new recipes are listed in `/recipes`.
+Craft it with Gray Matter in the top-right slot and Breeze Rods in the center and bottom-left. Carry a charged Klein Star. The wand spends the new block's EMC plus the replaced block's EMC, if any, from a single star with enough charge. Replaced blocks do not drop items. Matching blocks and rejected edits cost zero. Block entities, multi-block structures, and blocks without an EMC price are skipped.
 
-Install the schematic helper in your **client** mods folder alongside Fabric API, Litematica, and MaLiLib for Minecraft 26.1.2. The server uses the Paper plugin JAR. Load and render a Litematica placement, hold the wand in your main hand, aim at a schematic block, and right-click.
-
-The wand places one block at a time within 4.5 blocks. It copies the schematic block state and spends the new block's EMC plus the replaced block's EMC, if any. Replaced blocks do not drop items. Matching blocks and rejected edits cost zero. Block entities, multi-block structures, and blocks without an EMC price are skipped.
+- **Vanilla client.** Put a sample block in your offhand. Right-click a face with the wand to place the sample block on that face, or sneak and right-click to replace the block you are looking at. The sample itself is not consumed.
+- **Fabric client with helper.** Install the helper alongside Fabric API, Litematica, and MaLiLib on Minecraft 26.1.2. Load and render a Litematica placement, aim at a schematic block, and right-click to copy its block state. The helper also adds item textures and removes filler panes from the transmutation menu.
 
 Build the helper with `bash gradlew -p schematic-helper build` using JDK 25. Its JAR is in `schematic-helper/build/libs/`.
+
+The helper's alchemy textures are adapted from [ProjectE](https://github.com/SinKillerJ/ProjectE/tree/f432b0c66837759fb0731c9144dc53176b949c5d) under the [MIT license](schematic-helper/src/main/resources/LICENSE-ProjectE).
 
 ## Commands
 | Command | Permission | Default |

@@ -1,0 +1,62 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
+      {
+        "when": "klein_star_ein",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/klein_star_ein"
+        }
+      },
+      {
+        "when": "klein_star_zwei",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/klein_star_zwei"
+        }
+      },
+      {
+        "when": "klein_star_drei",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/klein_star_drei"
+        }
+      },
+      {
+        "when": "klein_star_vier",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/klein_star_vier"
+        }
+      },
+      {
+        "when": "klein_star_sphere",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/klein_star_sphere"
+        }
+      },
+      {
+        "when": "klein_star_omega",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/klein_star_omega"
+        }
+      },
+      {
+        "when": "star_charger",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bullshitadditions:item/star_charger"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/amethyst_shard"
+    }
+  }
+}

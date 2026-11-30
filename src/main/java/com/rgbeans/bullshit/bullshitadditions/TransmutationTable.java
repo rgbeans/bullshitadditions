@@ -60,6 +60,7 @@ public final class TransmutationTable implements Listener {
     private static final int NEXT_SLOT = 53;
     private static final int FURNACE_SLOT = 49;
     private static final int EMC_SLOT = 47;
+    private static final int STAR_SLOT = 51;
 
     private static final ItemStack BACKGROUND;
     private static final ItemStack FURNACE_ICON;
@@ -118,8 +119,8 @@ public final class TransmutationTable implements Listener {
 
         Inventory inv = Bukkit.createInventory(null, SIZE, "Transmutation Table");
 
-        for (int i = 0; i < SIZE; i++) {
-            inv.setItem(i, BACKGROUND.clone());
+        if (!SchematicWand.hasHelper(player)) {
+            for (int i = 0; i < SIZE; i++) inv.setItem(i, BACKGROUND.clone());
         }
 
         int start = page * ITEMS_PER_PAGE;
@@ -146,13 +147,52 @@ public final class TransmutationTable implements Listener {
             inv.setItem(NEXT_SLOT, createArrow("§eNext →", "§7Page " + (page + 2) + "/" + totalPages));
         }
 
-        ItemStack emcDisplay = new ItemStack(Material.SUNFLOWER);
-        ItemMeta emcMeta = emcDisplay.getItemMeta();
-        emcMeta.setDisplayName(ChatColor.GOLD + "Your EMC: " + ChatColor.WHITE + EMCEngine.formatEmc(data.emc()));
-        emcDisplay.setItemMeta(emcMeta);
-        inv.setItem(EMC_SLOT, emcDisplay);
-
+        ItemStack charger = new ItemStack(Material.AMETHYST_SHARD);
+        charger.editMeta(meta -> {
+            meta.setDisplayName("§dKlein Star Charger");
+            meta.setLore(List.of("§7Hold a Klein Star on your cursor",
+                    "§7Left-click: Charge from your EMC", "§7Right-click: Return stored EMC"));
+            AlchemyItems.skin(meta, "star_charger");
+        });
+        inv.setItem(STAR_SLOT, charger);
+        updateBalance(inv, data);
         player.openInventory(inv);
+    }
+
+    private void updateBalance(Inventory inv, PlayerData data) {
+        ItemStack emcDisplay = new ItemStack(Material.SUNFLOWER);
+        emcDisplay.editMeta(meta -> meta.setDisplayName(ChatColor.GOLD + "Your EMC: " + ChatColor.WHITE
+                + EMCEngine.formatEmc(data.emc())));
+        inv.setItem(EMC_SLOT, emcDisplay);
+    }
+
+    @EventHandler
+    public void onDrag(org.bukkit.event.inventory.InventoryDragEvent event) {
+        if (event.getView().getTitle().equals("Transmutation Table") && event.getInventory().getHolder() == null
+                && event.getRawSlots().stream().anyMatch(slot -> slot < SIZE)) event.setCancelled(true);
+    }
+
+    private void transferStar(InventoryClickEvent event, Player player) {
+        ItemStack star = event.getCursor();
+        AlchemyItems.Item tier = AlchemyItems.identify(star);
+        if (tier == null || tier.capacity == 0 || star.getAmount() != 1) return;
+        PlayerData balance = dataManager.get(player.getUniqueId());
+        int stored = AlchemyItems.charge(star, tier);
+        if (event.getClick() == org.bukkit.event.inventory.ClickType.LEFT) {
+            int amount = (int) Math.min(tier.capacity - stored, Math.floor(balance.emc()));
+            if (amount <= 0 || !balance.spendEmc(amount)) return;
+            stored += amount;
+        } else if (event.getClick() == org.bukkit.event.inventory.ClickType.RIGHT) {
+            if (stored == 0) return;
+            balance.addEmc(stored);
+            stored = 0;
+        } else return;
+
+        AlchemyItems.setCharge(star, tier, stored);
+        event.setCursor(star);
+        updateBalance(event.getInventory(), balance);
+        player.sendActionBar(ChatColor.LIGHT_PURPLE + "Klein Star: " + EMCEngine.formatEmc(stored)
+                + " / " + EMCEngine.formatEmc(tier.capacity) + " EMC");
     }
 
     @EventHandler
@@ -161,6 +201,10 @@ public final class TransmutationTable implements Listener {
         if (event.getInventory().getHolder() != null) return;
 
         if (!(event.getWhoClicked() instanceof Player player)) return;
+        if (event.getAction() == org.bukkit.event.inventory.InventoryAction.COLLECT_TO_CURSOR) {
+            event.setCancelled(true);
+            return;
+        }
         int slot = event.getRawSlot();
         if (slot < 0) return;
 
@@ -174,13 +218,18 @@ public final class TransmutationTable implements Listener {
 
         event.setCancelled(true);
 
+        if (slot == STAR_SLOT) {
+            transferStar(event, player);
+            return;
+        }
+
         if (slot == FURNACE_SLOT) {
             handleFurnace(event, player);
             return;
         }
 
         if (slot < ITEMS_PER_PAGE) {
-            handleBuy(event, player, slot);
+            if (event.isLeftClick()) handleBuy(event, player, slot);
             return;
         }
 
@@ -215,6 +264,7 @@ public final class TransmutationTable implements Listener {
             return;
         }
 
+        if (AlchemyItems.identify(item) != null) return;
         Material mat = item.getType();
         if (mat != null && mat.isItem() && mat != Material.AIR && EMCEngine.has(mat)) {
             dataManager.get(player.getUniqueId()).learn(mat);
