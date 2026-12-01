@@ -158,6 +158,8 @@ The helper adds item textures and removes filler panes from the transmutation me
 
 Helper v1.10 uses the original ProjectE and ProjectExpansion models and textures for Matter Blocks, Fuel Blocks, Collectors, Relays, Compressed Collectors, Power Flowers, and Compact Sun. The helper also renders placed Matter Blocks, Fuel Blocks, Power Flowers, and Compact Suns. Vanilla clients can place, break, and use these blocks with their vanilla base appearance.
 
+The helper checks the project's latest stable GitHub release once when Minecraft starts. If a newer helper supports your Minecraft version and installed dependencies, it verifies the download and stages it for installation when Minecraft quits. When the update notification appears, quit Minecraft completely and launch it again. Put the helper JAR in your Fabric profile's mods directory to receive automatic installs. Older helpers show a download link when joining an updated server so you can make the one-time upgrade.
+
 Build the helper with `bash gradlew -p schematic-helper build` using JDK 25. Its JAR is in `schematic-helper/build/libs/`.
 
 The helper’s alchemy assets are adapted from [ProjectE](https://github.com/SinKillerJ/ProjectE/tree/f432b0c66837759fb0731c9144dc53176b949c5d) under the [MIT license](schematic-helper/src/main/resources/LICENSE-ProjectE). Tier assets and the Power Flower model come from [ProjectExpansion](https://github.com/DonovanDMC/ProjectExpansion/tree/eccd76de193dff4df3b94f50dc8e0e001a444080) under its [MIT license](schematic-helper/src/main/resources/LICENSE-ProjectExpansion).
