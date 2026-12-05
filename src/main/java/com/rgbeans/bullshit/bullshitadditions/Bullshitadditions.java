@@ -458,6 +458,17 @@ public final class Bullshitadditions extends JavaPlugin {
                 null, new ItemStack(Material.PISTON), null
         }));
 
+        ItemStack sundayMissal = SundayMissal.create();
+        ShapedRecipe sundayMissalRecipe = new ShapedRecipe(new NamespacedKey(this, "sunday_missal_2026_2027"), sundayMissal);
+        sundayMissalRecipe.shape(" B ", "BBB", " B ");
+        sundayMissalRecipe.setIngredient('B', Material.BOOK);
+        getServer().addRecipe(sundayMissalRecipe);
+        RecipeRegistry.register(new RecipeInfo("2026–2027 Sunday Missal", sundayMissal, new ItemStack[]{
+                null, new ItemStack(Material.BOOK), null,
+                new ItemStack(Material.BOOK), new ItemStack(Material.BOOK), new ItemStack(Material.BOOK),
+                null, new ItemStack(Material.BOOK), null
+        }));
+
         registerBlockMachineRecipe(BlockMachines.Kind.PLACER, "block_placer", Material.PISTON);
         registerBlockMachineRecipe(BlockMachines.Kind.BREAKER, "block_breaker", Material.DIAMOND_PICKAXE);
 
