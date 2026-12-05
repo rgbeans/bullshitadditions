@@ -107,6 +107,9 @@ public final class Bullshitadditions extends JavaPlugin {
         getServer().getPluginManager().registerEvents(transmutationTable, this);
         getServer().getPluginManager().registerEvents(new TransmutationBlock(transmutationTable), this);
         getServer().getPluginManager().registerEvents(energyCondenser, this);
+        Gravestones gravestones = new Gravestones(this);
+        gravestones.start();
+        new Rosary(this, gravestones).start();
 
         energyCondenser.startProcessing();
 
@@ -421,6 +424,7 @@ public final class Bullshitadditions extends JavaPlugin {
 
     private void registerRecipes() {
         AlchemyItems.registerRecipes();
+        Rosary.registerRecipe(this);
         AlchemyItems.shaped(TransmutationTablet.KEY, "Transmutation Tablet", TransmutationTablet.createItem(),
                 new String[]{"SES", "RMR", "SCS"}, Map.of(
                         'S', Material.SHULKER_SHELL, 'E', Material.END_ROD, 'R', Material.BREEZE_ROD,
@@ -456,6 +460,17 @@ public final class Bullshitadditions extends JavaPlugin {
                 null, new ItemStack(Material.COPPER_INGOT), null,
                 new ItemStack(Material.COPPER_INGOT), new ItemStack(Material.HOPPER), new ItemStack(Material.COPPER_INGOT),
                 null, new ItemStack(Material.PISTON), null
+        }));
+
+        ItemStack sundayMissal = SundayMissal.create();
+        ShapedRecipe sundayMissalRecipe = new ShapedRecipe(new NamespacedKey(this, "sunday_missal_2026_2027"), sundayMissal);
+        sundayMissalRecipe.shape(" B ", "BBB", " B ");
+        sundayMissalRecipe.setIngredient('B', Material.BOOK);
+        getServer().addRecipe(sundayMissalRecipe);
+        RecipeRegistry.register(new RecipeInfo("2026–2027 Sunday Missal", sundayMissal, new ItemStack[]{
+                null, new ItemStack(Material.BOOK), null,
+                new ItemStack(Material.BOOK), new ItemStack(Material.BOOK), new ItemStack(Material.BOOK),
+                null, new ItemStack(Material.BOOK), null
         }));
 
         registerBlockMachineRecipe(BlockMachines.Kind.PLACER, "block_placer", Material.PISTON);

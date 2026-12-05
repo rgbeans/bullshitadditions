@@ -2,12 +2,16 @@ plugins {
     id 'net.fabricmc.fabric-loom' version '1.17.21'
 }
 
-version = '1.10'
+version = '1.11'
 group = 'com.rgbeans.bullshit'
 
 repositories {
     mavenCentral()
     maven { url = 'https://masa.dy.fi/maven/sakura-ryoko' }
+    maven {
+        url = 'https://maven.fallenbreath.me/releases'
+        content { includeGroup('me.fallenbreath') }
+    }
 }
 
 dependencies {
