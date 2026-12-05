@@ -1,8 +1,10 @@
 package com.rgbeans.bullshit.bullshitadditions;
 
 import com.destroystokyo.paper.event.block.BlockDestroyEvent;
+import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent;
 import io.papermc.paper.event.player.PlayerPickBlockEvent;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Chunk;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -24,16 +26,21 @@ import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerRespawnEvent.RespawnReason;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.List;
 
 final class Gravestones implements Listener {
     private final NamespacedKey ownerKey;
     private final NamespacedKey itemsKey;
     private final NamespacedKey experienceKey;
+    private final NamespacedKey pendingNoticeKey;
+    private final NamespacedKey noticeCoordinatesKey;
+    private final NamespacedKey noticeWorldKey;
     private final Bullshitadditions plugin;
 
     Gravestones(Bullshitadditions plugin) {
@@ -41,6 +48,9 @@ final class Gravestones implements Listener {
         ownerKey = new NamespacedKey(plugin, "grave_owner");
         itemsKey = new NamespacedKey(plugin, "grave_items");
         experienceKey = new NamespacedKey(plugin, "grave_experience");
+        pendingNoticeKey = new NamespacedKey(plugin, "pending_grave_notice");
+        noticeCoordinatesKey = new NamespacedKey(plugin, "grave_coordinates");
+        noticeWorldKey = new NamespacedKey(plugin, "grave_world");
     }
 
     void start() {
@@ -58,9 +68,11 @@ final class Gravestones implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onDeath(PlayerDeathEvent event) {
         Player player = event.getEntity();
+        var playerData = player.getPersistentDataContainer();
+        var notice = playerData.getAdapterContext().newPersistentDataContainer();
         Block block = nearestAir(player.getLocation());
         if (block == null) {
-            player.sendMessage(Component.text("No air block was available for your gravestone."));
+            playerData.set(pendingNoticeKey, PersistentDataType.TAG_CONTAINER, notice);
             return;
         }
 
@@ -96,8 +108,38 @@ final class Gravestones implements Listener {
         event.setNewExp(0);
         event.setNewLevel(0);
         event.setNewTotalExp(0);
-        player.sendMessage(Component.text("Gravestone at " + block.getX() + ", " + block.getY() + ", "
-                + block.getZ() + " in " + block.getWorld().getName() + ". Stand on your head and crouch to reclaim it."));
+        String coordinates = "x: " + block.getX() + " y:" + block.getY() + " z:" + block.getZ();
+        notice.set(noticeCoordinatesKey, PersistentDataType.STRING, coordinates);
+        notice.set(noticeWorldKey, PersistentDataType.STRING, block.getWorld().getName());
+        playerData.set(pendingNoticeKey, PersistentDataType.TAG_CONTAINER, notice);
+    }
+
+    @EventHandler
+    public void onPostRespawn(PlayerPostRespawnEvent event) {
+        if (event.getRespawnReason() != RespawnReason.DEATH) return;
+        Player player = event.getPlayer();
+        var playerData = player.getPersistentDataContainer();
+        var notice = playerData.get(pendingNoticeKey, PersistentDataType.TAG_CONTAINER);
+        if (notice == null) return;
+        playerData.remove(pendingNoticeKey);
+
+        String coordinates = notice.get(noticeCoordinatesKey, PersistentDataType.STRING);
+        String world = notice.get(noticeWorldKey, PersistentDataType.STRING);
+        if (coordinates == null || world == null) {
+            player.sendMessage(Component.text("No air block was available for your gravestone."));
+            return;
+        }
+
+        player.sendMessage(Component.text("Gravestone at " + coordinates + " in " + world
+                + ". Stand on your head and crouch to reclaim it."));
+        ItemStack paper = new ItemStack(Material.PAPER);
+        paper.editMeta(meta -> {
+            meta.customName(Component.text(coordinates).decoration(TextDecoration.ITALIC, false));
+            meta.lore(List.of(Component.text(world).decoration(TextDecoration.ITALIC, false)));
+        });
+        for (ItemStack excess : player.getInventory().addItem(paper).values()) {
+            player.getWorld().dropItem(player.getLocation(), excess, item -> item.setOwner(player.getUniqueId()));
+        }
     }
 
     private void reclaim(Player player) {
