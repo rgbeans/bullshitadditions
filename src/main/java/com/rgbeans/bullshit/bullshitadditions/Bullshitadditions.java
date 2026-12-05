@@ -107,6 +107,7 @@ public final class Bullshitadditions extends JavaPlugin {
         getServer().getPluginManager().registerEvents(transmutationTable, this);
         getServer().getPluginManager().registerEvents(new TransmutationBlock(transmutationTable), this);
         getServer().getPluginManager().registerEvents(energyCondenser, this);
+        new Gravestones(this).start();
 
         energyCondenser.startProcessing();
 
