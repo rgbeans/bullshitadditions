@@ -8,6 +8,10 @@ group = 'com.rgbeans.bullshit'
 repositories {
     mavenCentral()
     maven { url = 'https://masa.dy.fi/maven/sakura-ryoko' }
+    maven {
+        url = 'https://maven.fallenbreath.me/releases'
+        content { includeGroup('me.fallenbreath') }
+    }
 }
 
 dependencies {

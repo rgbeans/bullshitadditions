@@ -107,7 +107,9 @@ public final class Bullshitadditions extends JavaPlugin {
         getServer().getPluginManager().registerEvents(transmutationTable, this);
         getServer().getPluginManager().registerEvents(new TransmutationBlock(transmutationTable), this);
         getServer().getPluginManager().registerEvents(energyCondenser, this);
-        new Gravestones(this).start();
+        Gravestones gravestones = new Gravestones(this);
+        gravestones.start();
+        new Rosary(this, gravestones).start();
 
         energyCondenser.startProcessing();
 
@@ -422,6 +424,7 @@ public final class Bullshitadditions extends JavaPlugin {
 
     private void registerRecipes() {
         AlchemyItems.registerRecipes();
+        Rosary.registerRecipe(this);
         AlchemyItems.shaped(TransmutationTablet.KEY, "Transmutation Tablet", TransmutationTablet.createItem(),
                 new String[]{"SES", "RMR", "SCS"}, Map.of(
                         'S', Material.SHULKER_SHELL, 'E', Material.END_ROD, 'R', Material.BREEZE_ROD,
