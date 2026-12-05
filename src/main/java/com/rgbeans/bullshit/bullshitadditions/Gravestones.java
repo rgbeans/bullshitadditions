@@ -33,8 +33,10 @@ import org.bukkit.persistence.PersistentDataType;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.UUID;
 
 final class Gravestones implements Listener {
+    private final NamespacedKey latestGraveKey;
     private final NamespacedKey ownerKey;
     private final NamespacedKey itemsKey;
     private final NamespacedKey experienceKey;
@@ -45,6 +47,7 @@ final class Gravestones implements Listener {
 
     Gravestones(Bullshitadditions plugin) {
         this.plugin = plugin;
+        latestGraveKey = new NamespacedKey(plugin, "latest_grave");
         ownerKey = new NamespacedKey(plugin, "grave_owner");
         itemsKey = new NamespacedKey(plugin, "grave_items");
         experienceKey = new NamespacedKey(plugin, "grave_experience");
@@ -99,6 +102,12 @@ final class Gravestones implements Listener {
             original.update(true, false);
             throw failure;
         }
+
+        var latest = playerData.getAdapterContext().newPersistentDataContainer();
+        latest.set(noticeWorldKey, PersistentDataType.STRING, block.getWorld().getUID().toString());
+        latest.set(noticeCoordinatesKey, PersistentDataType.INTEGER_ARRAY,
+                new int[]{block.getX(), block.getY(), block.getZ()});
+        playerData.set(latestGraveKey, PersistentDataType.TAG_CONTAINER, latest);
 
         event.setKeepInventory(false);
         event.getDrops().clear();
@@ -165,6 +174,47 @@ final class Gravestones implements Listener {
             }
         }
         if (experience > 0) player.giveExp(experience, false);
+    }
+
+    void teleportToLatest(Player player) {
+        var latest = player.getPersistentDataContainer().get(latestGraveKey, PersistentDataType.TAG_CONTAINER);
+        Location location = player.getLastDeathLocation();
+        if (latest != null) {
+            String worldId = latest.get(noticeWorldKey, PersistentDataType.STRING);
+            int[] xyz = latest.get(noticeCoordinatesKey, PersistentDataType.INTEGER_ARRAY);
+            World world = worldId == null ? null : plugin.getServer().getWorld(UUID.fromString(worldId));
+            location = world == null || xyz == null || xyz.length != 3
+                    ? null : new Location(world, xyz[0], xyz[1], xyz[2]);
+        }
+
+        if (location == null || !location.isWorldLoaded()) {
+            player.sendMessage(Component.text("You have no available gravestone."));
+            return;
+        }
+
+        Location target = location.toBlockLocation();
+        target.getWorld().getChunkAtAsync(target, false).thenAccept(chunk -> {
+            if (!player.isOnline()) return;
+            Skull skull = chunk == null ? null : graveAt(target.getBlock());
+            if (skull == null || !player.getUniqueId().toString().equals(
+                    skull.getPersistentDataContainer().get(ownerKey, PersistentDataType.STRING))) {
+                player.sendMessage(Component.text("You have no available gravestone."));
+                return;
+            }
+            target.add(0.5, 0.5, 0.5);
+            target.setYaw(player.getLocation().getYaw());
+            target.setPitch(player.getLocation().getPitch());
+            if (!target.getWorld().getWorldBorder().isInside(target)
+                    || !target.getBlock().getRelative(0, 1, 0).isPassable()
+                    || !player.teleport(target)) {
+                player.sendMessage(Component.text("Your gravestone could not be reached."));
+            }
+        }).exceptionally(failure -> {
+            plugin.getServer().getScheduler().runTask(plugin, () -> {
+                if (player.isOnline()) player.sendMessage(Component.text("Your gravestone could not be reached."));
+            });
+            return null;
+        });
     }
 
     private Skull graveAt(Block block) {
